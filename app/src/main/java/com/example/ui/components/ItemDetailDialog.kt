@@ -177,10 +177,11 @@ fun ItemDetailSheet(
                         Spacer(modifier = Modifier.height(6.dp))
                         Row(
                             horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Text(stringResource(R.string.detail_category), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text(item.category, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            CategoryBadge(category = item.getPantryCategory())
                         }
                         if (item.caloriesPer100g != null) {
                             Spacer(modifier = Modifier.height(6.dp))

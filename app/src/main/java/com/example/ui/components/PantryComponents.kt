@@ -144,12 +144,84 @@ fun NutriScoreBadge(score: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 6.dp, vertical = 2.dp)
     ) {
         Text(
-            text = "Nutri-Score $score",
+            text = stringResource(R.string.nutri_score_format, score),
             color = Color.White,
             fontWeight = FontWeight.Bold,
             fontSize = 10.sp,
             maxLines = 1
         )
+    }
+}
+
+@Composable
+fun CategoryBadge(
+    category: com.example.data.model.PantryCategory,
+    modifier: Modifier = Modifier
+) {
+    val isDark = isSystemInDarkTheme()
+    val bgColor = if (isDark) category.darkContainerColor else category.lightContainerColor
+    val textColor = if (isDark) category.darkContentColor else category.lightContentColor
+
+    Surface(
+        color = bgColor,
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+        ) {
+            Icon(
+                imageVector = category.getIcon(),
+                contentDescription = null,
+                tint = textColor,
+                modifier = Modifier.size(12.dp)
+            )
+            Spacer(modifier = Modifier.width(4.dp))
+            Text(
+                text = stringResource(category.displayNameRes),
+                color = textColor,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+@Composable
+fun LowStockBadge(
+    modifier: Modifier = Modifier
+) {
+    val isDark = isSystemInDarkTheme()
+    val backgroundColor = if (isDark) Color(0xFF451A03) else Color(0xFFFEF3C7)
+    val textColor = if (isDark) Color(0xFFFBBF24) else Color(0xFFD97706)
+
+    Surface(
+        color = backgroundColor,
+        shape = RoundedCornerShape(8.dp),
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Default.Warning,
+                contentDescription = null,
+                tint = textColor,
+                modifier = Modifier.size(12.dp)
+            )
+            Spacer(modifier = Modifier.width(3.dp))
+            Text(
+                text = stringResource(R.string.low_stock_badge),
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                color = textColor,
+                maxLines = 1
+            )
+        }
     }
 }
 
@@ -301,6 +373,9 @@ fun StorageLocationIcon(locationStr: String, modifier: Modifier = Modifier, tint
 fun StorageFilterChips(
     selectedLocation: StorageLocation?,
     onLocationSelected: (StorageLocation?) -> Unit,
+    showOnlyLowStock: Boolean = false,
+    lowStockCount: Int = 0,
+    onLowStockToggled: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -308,8 +383,13 @@ fun StorageFilterChips(
         modifier = modifier
     ) {
         FilterChip(
-            selected = selectedLocation == null,
-            onClick = { onLocationSelected(null) },
+            selected = selectedLocation == null && !showOnlyLowStock,
+            onClick = {
+                if (showOnlyLowStock && onLowStockToggled != null) {
+                    onLowStockToggled()
+                }
+                onLocationSelected(null)
+            },
             label = { Text(stringResource(R.string.filter_all), fontWeight = FontWeight.Medium) },
             colors = FilterChipDefaults.filterChipColors(
                 selectedContainerColor = MaterialTheme.colorScheme.primary,
@@ -317,6 +397,27 @@ fun StorageFilterChips(
             ),
             modifier = Modifier.testTag("filter_all")
         )
+
+        onLowStockToggled?.let { toggle ->
+            FilterChip(
+                selected = showOnlyLowStock,
+                onClick = toggle,
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = null,
+                        tint = if (showOnlyLowStock) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                label = { Text(stringResource(R.string.low_stock_filter_chip, lowStockCount), fontWeight = FontWeight.Medium) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.errorContainer,
+                    selectedLabelColor = MaterialTheme.colorScheme.onErrorContainer
+                ),
+                modifier = Modifier.testTag("filter_low_stock")
+            )
+        }
 
         StorageLocation.entries.forEach { loc ->
             val label = when (loc) {
@@ -340,6 +441,53 @@ fun StorageFilterChips(
                     selectedLabelColor = MaterialTheme.colorScheme.onPrimary
                 ),
                 modifier = Modifier.testTag("filter_${loc.name.lowercase()}")
+            )
+        }
+    }
+}
+
+@Composable
+fun CategoryFilterChips(
+    selectedCategory: com.example.data.model.PantryCategory?,
+    onCategorySelected: (com.example.data.model.PantryCategory?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier
+    ) {
+        FilterChip(
+            selected = selectedCategory == null,
+            onClick = { onCategorySelected(null) },
+            label = { Text(stringResource(R.string.category_all), fontWeight = FontWeight.Medium) },
+            colors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+            ),
+            modifier = Modifier.testTag("filter_category_all")
+        )
+
+        com.example.data.model.PantryCategory.entries.forEach { cat ->
+            val isSelected = selectedCategory == cat
+            FilterChip(
+                selected = isSelected,
+                onClick = {
+                    onCategorySelected(if (isSelected) null else cat)
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = cat.getIcon(),
+                        contentDescription = null,
+                        tint = if (isSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.secondary,
+                        modifier = Modifier.size(16.dp)
+                    )
+                },
+                label = { Text(stringResource(cat.displayNameRes), fontWeight = FontWeight.Medium) },
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.secondary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onSecondary
+                ),
+                modifier = Modifier.testTag("filter_category_${cat.name.lowercase()}")
             )
         }
     }
@@ -460,6 +608,12 @@ fun PantryItemCard(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     DaysLeftBadge(days = daysLeft)
+
+                    if (item.isLowStock()) {
+                        LowStockBadge()
+                    }
+
+                    CategoryBadge(category = item.getPantryCategory())
 
                     item.nutriScore?.let { score ->
                         NutriScoreBadge(score = score)

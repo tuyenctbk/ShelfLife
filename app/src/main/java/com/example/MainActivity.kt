@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.Eco
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Restaurant
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -74,6 +75,7 @@ import com.example.ui.theme.ShelfLifeTheme
 enum class ShelfTab(val titleResId: Int, val icon: ImageVector, val tag: String) {
     PANTRY(R.string.tab_pantry, Icons.Default.Kitchen, "nav_pantry"),
     SCANNER(R.string.tab_scan, Icons.Default.QrCodeScanner, "nav_scan"),
+    SHOPPING(R.string.tab_shopping, Icons.Default.ShoppingCart, "nav_shopping"),
     RECIPES(R.string.tab_rescue, Icons.Default.Restaurant, "nav_recipes"),
     STATS(R.string.tab_impact, Icons.Default.Eco, "nav_stats")
 }
@@ -111,6 +113,11 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val userMessage by viewModel.userMessage.collectAsState()
     val expiringItems by viewModel.expiringSoonItems.collectAsState()
+    val pendingShoppingItems by viewModel.pendingShoppingItems.collectAsState()
+
+    LaunchedEffect(Unit) {
+        com.example.worker.LowStockWorker.schedulePeriodicCheck(context)
+    }
 
     val currentVersionName = remember {
         try {
@@ -126,8 +133,9 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
     var autoUpdateTargetVersion by remember { mutableStateOf("") }
 
     // Evaluates next suggestion according to usage milestones, priority and cooldowns
-    fun checkAndTriggerAutoSuggestion() {
-        when (val suggestion = engagementManager.checkNextAutoSuggestion(currentVersionName)) {
+    // Rate and Share are strictly NEVER shown on app start to prevent nagging the user
+    fun checkAndTriggerAutoSuggestion(isAppStart: Boolean = false) {
+        when (val suggestion = engagementManager.checkNextAutoSuggestion(currentVersionName, isAppStart = isAppStart)) {
             SuggestionType.UPDATE -> {
                 val target = engagementManager.getLatestAvailableVersion() ?: "1.1"
                 autoUpdateTargetVersion = target
@@ -135,22 +143,26 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
                 showAutoUpdateDialog = true
             }
             SuggestionType.RATE -> {
-                engagementManager.markSuggestionShown(SuggestionType.RATE)
-                showAutoRateDialog = true
+                if (!isAppStart) {
+                    engagementManager.markSuggestionShown(SuggestionType.RATE)
+                    showAutoRateDialog = true
+                }
             }
             SuggestionType.SHARE -> {
-                engagementManager.markSuggestionShown(SuggestionType.SHARE)
-                showAutoShareDialog = true
+                if (!isAppStart) {
+                    engagementManager.markSuggestionShown(SuggestionType.SHARE)
+                    showAutoShareDialog = true
+                }
             }
             SuggestionType.NONE -> Unit
         }
     }
 
-    // Record launch and evaluate smart prompt triggers after a non-intrusive settle delay
+    // Record launch silently on startup without disturbing user with rating/sharing popups
     LaunchedEffect(Unit) {
         engagementManager.recordLaunch()
-        delay(2500) // Never interrupt user during initial cold start transition
-        checkAndTriggerAutoSuggestion()
+        delay(2500) // Silent settle delay; only checks for critical app updates if available
+        checkAndTriggerAutoSuggestion(isAppStart = true)
     }
 
     // Handle back button: if not on Pantry tab, return to Pantry tab
@@ -160,10 +172,16 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
 
     LaunchedEffect(userMessage) {
         userMessage?.let { msg ->
-            if (msg.contains("Saved", ignoreCase = true) || msg.contains("waste", ignoreCase = true)) {
+            // Check if user performed a food rescue or add action
+            val isRescue = msg.contains("Saved", ignoreCase = true) ||
+                msg.contains("food waste", ignoreCase = true) ||
+                msg.contains("Rescatado", ignoreCase = true) ||
+                msg.contains("desperdicio", ignoreCase = true)
+            if (isRescue) {
                 engagementManager.recordRescuedItem()
-                checkAndTriggerAutoSuggestion()
-            } else if (msg.contains("Added", ignoreCase = true)) {
+                // A positive accomplishment occurred; consider triggering a positive milestone suggestion
+                checkAndTriggerAutoSuggestion(isAppStart = false)
+            } else if (msg.contains("Added", ignoreCase = true) || msg.contains("Añadido", ignoreCase = true)) {
                 engagementManager.recordItemAdded()
             }
             snackbarHostState.showSnackbar(msg)
@@ -187,19 +205,23 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
                     ) {
                         ShelfTab.entries.forEach { tab ->
                             val isSelected = currentTab == tab
-                            val isRescueTab = tab == ShelfTab.RECIPES
-                            val badgeCount = expiringItems.size
+                            val badgeCount = when (tab) {
+                                ShelfTab.RECIPES -> expiringItems.size
+                                ShelfTab.SHOPPING -> pendingShoppingItems.size
+                                else -> 0
+                            }
+                            val badgeColor = if (tab == ShelfTab.SHOPPING) MaterialTheme.colorScheme.primary else Color(0xFFD97706)
                             val title = stringResource(tab.titleResId)
 
                             NavigationBarItem(
                                 selected = isSelected,
                                 onClick = { currentTab = tab },
                                 icon = {
-                                    if (isRescueTab && badgeCount > 0) {
+                                    if (badgeCount > 0) {
                                         BadgedBox(
                                             badge = {
                                                 Badge(
-                                                    containerColor = Color(0xFFD97706),
+                                                    containerColor = badgeColor,
                                                     contentColor = Color.White
                                                 ) {
                                                     Text("$badgeCount")
@@ -247,19 +269,23 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
                     ) {
                         ShelfTab.entries.forEach { tab ->
                             val isSelected = currentTab == tab
-                            val isRescueTab = tab == ShelfTab.RECIPES
-                            val badgeCount = expiringItems.size
+                            val badgeCount = when (tab) {
+                                ShelfTab.RECIPES -> expiringItems.size
+                                ShelfTab.SHOPPING -> pendingShoppingItems.size
+                                else -> 0
+                            }
+                            val badgeColor = if (tab == ShelfTab.SHOPPING) MaterialTheme.colorScheme.primary else Color(0xFFD97706)
                             val title = stringResource(tab.titleResId)
 
                             NavigationRailItem(
                                 selected = isSelected,
                                 onClick = { currentTab = tab },
                                 icon = {
-                                    if (isRescueTab && badgeCount > 0) {
+                                    if (badgeCount > 0) {
                                         BadgedBox(
                                             badge = {
                                                 Badge(
-                                                    containerColor = Color(0xFFD97706),
+                                                    containerColor = badgeColor,
                                                     contentColor = Color.White
                                                 ) {
                                                     Text("$badgeCount")
@@ -316,6 +342,9 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
                                 ShelfTab.SCANNER -> ScannerScreen(
                                     viewModel = viewModel,
                                     onItemAdded = { currentTab = ShelfTab.PANTRY }
+                                )
+                                ShelfTab.SHOPPING -> com.example.ui.ShoppingListScreen(
+                                    viewModel = viewModel
                                 )
                                 ShelfTab.RECIPES -> RescueRecipesScreen(
                                     viewModel = viewModel

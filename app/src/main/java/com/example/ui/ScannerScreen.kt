@@ -85,12 +85,12 @@ data class PresetBarcode(val label: String, val code: String, val category: Stri
 
 val PRESET_BARCODES = listOf(
     PresetBarcode("Milk", "0074236526448", "Dairy"),
-    PresetBarcode("Barilla Pasta", "8076809513753", "Pantry"),
+    PresetBarcode("Barilla Pasta", "8076809513753", "Grains"),
     PresetBarcode("Tomato Soup", "0051000012517", "Pantry"),
     PresetBarcode("Baby Spinach", "858176002016", "Produce"),
     PresetBarcode("Nutella", "3017620422003", "Pantry"),
     PresetBarcode("Greek Yogurt", "070470498188", "Dairy"),
-    PresetBarcode("Coca Cola", "5449000000996", "Beverage")
+    PresetBarcode("Coca Cola", "5449000000996", "Beverages")
 )
 
 @Composable
@@ -120,6 +120,7 @@ fun ScannerScreen(
     var manualBarcodeText by remember { mutableStateOf("") }
     var detectedItem by remember { mutableStateOf<PantryItem?>(null) }
     var selectedLocation by remember { mutableStateOf(StorageLocation.PANTRY) }
+    var selectedCategory by remember { mutableStateOf(com.example.data.model.PantryCategory.PRODUCE) }
     var quantityText by remember { mutableStateOf("1") }
     var unitText by remember { mutableStateOf("item") }
 
@@ -319,6 +320,7 @@ fun ScannerScreen(
                                 viewModel.searchBarcode(preset.code) { item ->
                                     detectedItem = item
                                     if (item != null) {
+                                        selectedCategory = item.getPantryCategory()
                                         selectedLocation = try {
                                             StorageLocation.valueOf(item.storageLocation)
                                         } catch (_: Exception) {
@@ -380,6 +382,7 @@ fun ScannerScreen(
                                 viewModel.searchBarcode(manualBarcodeText) { item ->
                                     detectedItem = item
                                     if (item != null) {
+                                        selectedCategory = item.getPantryCategory()
                                         selectedLocation = try {
                                             StorageLocation.valueOf(item.storageLocation)
                                         } catch (_: Exception) {
@@ -401,7 +404,7 @@ fun ScannerScreen(
                                     strokeWidth = 2.dp
                                 )
                             } else {
-                                Icon(imageVector = Icons.Default.Search, contentDescription = "Search")
+                                Icon(imageVector = Icons.Default.Search, contentDescription = stringResource(R.string.cd_search_barcode))
                             }
                         }
                     }
@@ -470,7 +473,7 @@ fun ScannerScreen(
                                     }
                                 }
                                 IconButton(onClick = { detectedItem = null }) {
-                                    Icon(imageVector = Icons.Default.Close, contentDescription = "Dismiss")
+                                    Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.cd_dismiss))
                                 }
                             }
 
@@ -483,6 +486,67 @@ fun ScannerScreen(
                                     maxLines = 2,
                                     overflow = TextOverflow.Ellipsis
                                 )
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            // Category Selector
+                            Text(
+                                text = stringResource(R.string.add_item_category_label),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = Color(0xFF14532D)
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState())
+                            ) {
+                                com.example.data.model.PantryCategory.entries.forEach { cat ->
+                                    val isCatSelected = selectedCategory == cat
+                                    Surface(
+                                        color = if (isCatSelected) MaterialTheme.colorScheme.secondary else Color.White,
+                                        shape = RoundedCornerShape(10.dp),
+                                        border = androidx.compose.foundation.BorderStroke(
+                                            1.dp,
+                                            if (isCatSelected) MaterialTheme.colorScheme.secondary else Color(0xFFCBD5E1)
+                                        ),
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .clickable {
+                                                selectedCategory = cat
+                                                when (cat) {
+                                                    com.example.data.model.PantryCategory.FROZEN -> selectedLocation = StorageLocation.FREEZER
+                                                    com.example.data.model.PantryCategory.DAIRY,
+                                                    com.example.data.model.PantryCategory.PRODUCE,
+                                                    com.example.data.model.PantryCategory.MEAT -> selectedLocation = StorageLocation.FRIDGE
+                                                    else -> selectedLocation = StorageLocation.PANTRY
+                                                }
+                                            }
+                                            .testTag("scanner_category_${cat.name.lowercase()}")
+                                    ) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                        ) {
+                                            Icon(
+                                                imageVector = cat.getIcon(),
+                                                contentDescription = null,
+                                                tint = if (isCatSelected) MaterialTheme.colorScheme.onSecondary else Color(0xFF334155),
+                                                modifier = Modifier.size(14.dp)
+                                            )
+                                            Spacer(modifier = Modifier.width(4.dp))
+                                            Text(
+                                                text = stringResource(cat.displayNameRes),
+                                                fontSize = 11.sp,
+                                                fontWeight = FontWeight.Bold,
+                                                color = if (isCatSelected) MaterialTheme.colorScheme.onSecondary else Color(0xFF334155)
+                                            )
+                                        }
+                                    }
+                                }
                             }
 
                             Spacer(modifier = Modifier.height(12.dp))
@@ -547,6 +611,7 @@ fun ScannerScreen(
                             Button(
                                 onClick = {
                                     val itemToSave = item.copy(
+                                        category = selectedCategory.id,
                                         storageLocation = selectedLocation.name,
                                         quantity = quantityText.toDoubleOrNull() ?: 1.0,
                                         unit = unitText

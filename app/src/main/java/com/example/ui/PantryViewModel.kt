@@ -9,6 +9,8 @@ import com.example.data.model.PantryItem
 import com.example.data.model.StorageLocation
 import com.example.data.repository.FoodApiRepository
 import com.example.data.repository.PantryRepository
+import com.example.data.model.ShoppingListItem
+import com.example.data.repository.ShoppingListRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,13 +22,18 @@ import kotlinx.coroutines.launch
 class PantryViewModel(application: Application) : AndroidViewModel(application) {
 
     private val pantryRepository: PantryRepository
+    private val shoppingListRepository: ShoppingListRepository
     private val foodApiRepository = FoodApiRepository()
 
     init {
         val db = AppDatabase.getDatabase(application)
         pantryRepository = PantryRepository(db.pantryDao())
+        shoppingListRepository = ShoppingListRepository(db.shoppingListDao())
         viewModelScope.launch {
             pantryRepository.seedSampleDataIfEmpty()
+            pantryRepository.activeItems.collect { items ->
+                shoppingListRepository.autoSyncPantryItems(items)
+            }
         }
     }
 
@@ -36,10 +43,16 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
     private val _selectedLocation = MutableStateFlow<StorageLocation?>(null)
     val selectedLocation: StateFlow<StorageLocation?> = _selectedLocation.asStateFlow()
 
+    private val _selectedCategory = MutableStateFlow<com.example.data.model.PantryCategory?>(null)
+    val selectedCategory: StateFlow<com.example.data.model.PantryCategory?> = _selectedCategory.asStateFlow()
+
     val rawActiveItems: StateFlow<List<PantryItem>> = pantryRepository.activeItems
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val expiringSoonItems: StateFlow<List<PantryItem>> = pantryRepository.getExpiringSoonItems()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val lowStockItems: StateFlow<List<PantryItem>> = pantryRepository.getLowStockItems()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val consumedItems: StateFlow<List<PantryItem>> = pantryRepository.consumedItems
@@ -48,20 +61,40 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
     val wastedItems: StateFlow<List<PantryItem>> = pantryRepository.wastedItems
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // Combined filtered pantry items
+    val shoppingListItems: StateFlow<List<ShoppingListItem>> = shoppingListRepository.allShoppingItems
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    val pendingShoppingItems: StateFlow<List<ShoppingListItem>> = shoppingListRepository.pendingShoppingItems
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _showOnlyLowStock = MutableStateFlow(false)
+    val showOnlyLowStock: StateFlow<Boolean> = _showOnlyLowStock.asStateFlow()
+
+    // Combined filtered pantry items by search query, storage location, food category/type, and low stock threshold
     val filteredItems: StateFlow<List<PantryItem>> = combine(
         rawActiveItems,
         _searchQuery,
-        _selectedLocation
-    ) { items, query, location ->
+        _selectedLocation,
+        _selectedCategory,
+        _showOnlyLowStock
+    ) { items, query, location, category, lowStockOnly ->
+        val trimmed = query.trim()
         items.filter { item ->
-            val matchesQuery = query.isBlank() ||
-                item.name.contains(query, ignoreCase = true) ||
-                item.brand.contains(query, ignoreCase = true) ||
-                item.category.contains(query, ignoreCase = true) ||
-                item.barcode.contains(query)
+            val matchesQuery = if (trimmed.isBlank()) {
+                true
+            } else {
+                val tokens = trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
+                tokens.isEmpty() || tokens.all { token ->
+                    item.name.contains(token, ignoreCase = true) ||
+                        item.brand.contains(token, ignoreCase = true) ||
+                        item.category.contains(token, ignoreCase = true) ||
+                        item.barcode.contains(token)
+                }
+            }
             val matchesLocation = location == null || item.storageLocation == location.name
-            matchesQuery && matchesLocation
+            val matchesCategory = category == null || item.getPantryCategory() == category
+            val matchesLowStock = !lowStockOnly || item.isLowStock()
+            matchesQuery && matchesLocation && matchesCategory && matchesLowStock
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -99,6 +132,32 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
         _selectedLocation.value = location
     }
 
+    fun setSelectedCategory(category: com.example.data.model.PantryCategory?) {
+        _selectedCategory.value = category
+    }
+
+    fun setShowOnlyLowStock(show: Boolean) {
+        _showOnlyLowStock.value = show
+    }
+
+    fun clearFilters() {
+        _searchQuery.value = ""
+        _selectedLocation.value = null
+        _selectedCategory.value = null
+        _showOnlyLowStock.value = false
+    }
+
+    fun triggerLowStockCheckNow(context: android.content.Context) {
+        viewModelScope.launch {
+            com.example.worker.LowStockWorker.triggerImmediateCheck(context)
+            val currentLowCount = pantryRepository.getLowStockItemsList().size
+            _userMessage.value = getApplication<Application>().getString(
+                com.example.R.string.msg_low_stock_check_result,
+                currentLowCount
+            )
+        }
+    }
+
     fun clearUserMessage() {
         _userMessage.value = null
     }
@@ -131,7 +190,8 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
                 _scannedItem.value = item
                 onResult?.invoke(item)
             } else {
-                _scanError.value = result.exceptionOrNull()?.localizedMessage ?: "Product not found"
+                val fallbackErr = getApplication<Application>().getString(com.example.R.string.msg_product_not_found)
+                _scanError.value = result.exceptionOrNull()?.localizedMessage ?: fallbackErr
                 onResult?.invoke(null)
             }
         }
@@ -139,37 +199,102 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
 
     fun savePantryItem(item: PantryItem) {
         viewModelScope.launch {
-            pantryRepository.insertItem(item)
+            val id = pantryRepository.insertItem(item)
+            val insertedItem = item.copy(id = id)
+            shoppingListRepository.autoCheckAndAddPantryItem(insertedItem)
             _scannedItem.value = null
-            _userMessage.value = "Added ${item.name} to pantry!"
+            _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_item_added, item.name)
         }
     }
 
     fun updatePantryItem(item: PantryItem) {
         viewModelScope.launch {
             pantryRepository.updateItem(item)
+            shoppingListRepository.autoCheckAndAddPantryItem(item)
             _selectedItemForDetail.value = null
-            _userMessage.value = "Updated ${item.name}!"
+            _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_item_updated, item.name)
         }
     }
 
     fun markConsumed(item: PantryItem) {
         viewModelScope.launch {
             pantryRepository.markAsConsumed(item.id)
+            shoppingListRepository.autoCheckAndAddPantryItem(item.copy(isConsumed = true))
             if (_selectedItemForDetail.value?.id == item.id) {
                 _selectedItemForDetail.value = null
             }
-            _userMessage.value = "Awesome! Saved ${item.name} from food waste."
+            _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_item_consumed, item.name)
         }
     }
 
     fun markWasted(item: PantryItem) {
         viewModelScope.launch {
             pantryRepository.markAsWasted(item.id)
+            shoppingListRepository.autoCheckAndAddPantryItem(item.copy(isWasted = true))
             if (_selectedItemForDetail.value?.id == item.id) {
                 _selectedItemForDetail.value = null
             }
-            _userMessage.value = "${item.name} marked as expired."
+            _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_item_wasted, item.name)
+        }
+    }
+
+    fun addManualShoppingItem(name: String, brand: String = "", category: String = "Pantry", quantity: Double = 1.0, unit: String = "item") {
+        viewModelScope.launch {
+            shoppingListRepository.addManualItem(name, brand, category, quantity, unit)
+        }
+    }
+
+    fun toggleShoppingItemPurchased(item: ShoppingListItem) {
+        viewModelScope.launch {
+            shoppingListRepository.setPurchased(item, !item.isPurchased)
+        }
+    }
+
+    fun restockShoppingItemToPantry(shoppingItem: ShoppingListItem) {
+        viewModelScope.launch {
+            shoppingListRepository.setPurchased(shoppingItem, true)
+            if (shoppingItem.pantryItemId != null) {
+                val existing = rawActiveItems.value.find { it.id == shoppingItem.pantryItemId }
+                if (existing != null) {
+                    val updated = existing.copy(
+                        quantity = existing.quantity + shoppingItem.quantityNeeded,
+                        isConsumed = false,
+                        isWasted = false
+                    )
+                    pantryRepository.updateItem(updated)
+                } else {
+                    val newItem = PantryItem(
+                        name = shoppingItem.name,
+                        brand = shoppingItem.brand,
+                        category = shoppingItem.category,
+                        quantity = shoppingItem.quantityNeeded,
+                        unit = shoppingItem.unit
+                    )
+                    pantryRepository.insertItem(newItem)
+                }
+            } else {
+                val newItem = PantryItem(
+                    name = shoppingItem.name,
+                    brand = shoppingItem.brand,
+                    category = shoppingItem.category,
+                    quantity = shoppingItem.quantityNeeded,
+                    unit = shoppingItem.unit
+                )
+                pantryRepository.insertItem(newItem)
+            }
+            _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_shopping_item_restocked, shoppingItem.name)
+        }
+    }
+
+    fun deleteShoppingListItem(id: Long) {
+        viewModelScope.launch {
+            shoppingListRepository.deleteItem(id)
+        }
+    }
+
+    fun clearPurchasedShoppingItems() {
+        viewModelScope.launch {
+            shoppingListRepository.deletePurchasedItems()
         }
     }
 
@@ -179,7 +304,7 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
             if (_selectedItemForDetail.value?.id == item.id) {
                 _selectedItemForDetail.value = null
             }
-            _userMessage.value = "Removed ${item.name}."
+            _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_item_removed, item.name)
         }
     }
 

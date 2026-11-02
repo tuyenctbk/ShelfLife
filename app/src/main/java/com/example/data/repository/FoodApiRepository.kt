@@ -158,21 +158,23 @@ class FoodApiRepository {
     private fun guessCategory(categoriesStr: String?, name: String): String {
         val combined = ((categoriesStr ?: "") + " " + name).lowercase()
         return when {
-            combined.contains("milk") || combined.contains("cheese") || combined.contains("yogurt") || combined.contains("dairy") -> "Dairy"
-            combined.contains("spinach") || combined.contains("apple") || combined.contains("lettuce") || combined.contains("produce") || combined.contains("fruit") || combined.contains("vegetable") -> "Produce"
-            combined.contains("chicken") || combined.contains("beef") || combined.contains("meat") || combined.contains("fish") || combined.contains("salmon") || combined.contains("pork") -> "Meat"
-            combined.contains("frozen") || combined.contains("ice cream") -> "Frozen"
-            combined.contains("bread") || combined.contains("pastry") || combined.contains("bakery") || combined.contains("croissant") -> "Bakery"
-            combined.contains("juice") || combined.contains("beverage") || combined.contains("tea") || combined.contains("coffee") || combined.contains("water") -> "Beverage"
-            combined.contains("chip") || combined.contains("cookie") || combined.contains("snack") || combined.contains("chocolate") -> "Snacks"
-            else -> "Pantry"
+            combined.contains("milk") || combined.contains("cheese") || combined.contains("yogurt") || combined.contains("dairy") || combined.contains("butter") -> com.example.data.model.PantryCategory.DAIRY.id
+            combined.contains("spinach") || combined.contains("apple") || combined.contains("lettuce") || combined.contains("produce") || combined.contains("fruit") || combined.contains("vegetable") || combined.contains("berry") -> com.example.data.model.PantryCategory.PRODUCE.id
+            combined.contains("pasta") || combined.contains("rice") || combined.contains("penne") || combined.contains("spaghetti") || combined.contains("grain") || combined.contains("cereal") || combined.contains("bread") || combined.contains("bakery") || combined.contains("oat") || combined.contains("flour") || combined.contains("noodle") -> com.example.data.model.PantryCategory.GRAINS.id
+            combined.contains("chicken") || combined.contains("beef") || combined.contains("meat") || combined.contains("fish") || combined.contains("salmon") || combined.contains("pork") || combined.contains("turkey") -> com.example.data.model.PantryCategory.MEAT.id
+            combined.contains("frozen") || combined.contains("ice cream") -> com.example.data.model.PantryCategory.FROZEN.id
+            combined.contains("juice") || combined.contains("beverage") || combined.contains("tea") || combined.contains("coffee") || combined.contains("water") || combined.contains("soda") || combined.contains("cola") -> com.example.data.model.PantryCategory.BEVERAGES.id
+            combined.contains("chip") || combined.contains("cookie") || combined.contains("snack") || combined.contains("chocolate") || combined.contains("candy") -> com.example.data.model.PantryCategory.SNACKS.id
+            else -> com.example.data.model.PantryCategory.PANTRY.id
         }
     }
 
     private fun guessStorageLocation(category: String): StorageLocation {
         return when (category) {
-            "Dairy", "Meat", "Produce" -> StorageLocation.FRIDGE
-            "Frozen" -> StorageLocation.FREEZER
+            com.example.data.model.PantryCategory.DAIRY.id,
+            com.example.data.model.PantryCategory.MEAT.id,
+            com.example.data.model.PantryCategory.PRODUCE.id -> StorageLocation.FRIDGE
+            com.example.data.model.PantryCategory.FROZEN.id -> StorageLocation.FREEZER
             else -> StorageLocation.PANTRY
         }
     }
@@ -180,12 +182,12 @@ class FoodApiRepository {
     private fun getDefaultExpiryDays(category: String, location: StorageLocation): Long {
         if (location == StorageLocation.FREEZER) return 90L
         return when (category) {
-            "Produce" -> 5L
-            "Bakery" -> 4L
-            "Dairy" -> 7L
-            "Meat" -> 3L
-            "Beverage" -> 21L
-            "Snacks" -> 60L
+            com.example.data.model.PantryCategory.PRODUCE.id -> 5L
+            com.example.data.model.PantryCategory.DAIRY.id -> 7L
+            com.example.data.model.PantryCategory.MEAT.id -> 3L
+            com.example.data.model.PantryCategory.GRAINS.id -> 90L
+            com.example.data.model.PantryCategory.BEVERAGES.id -> 21L
+            com.example.data.model.PantryCategory.SNACKS.id -> 60L
             else -> 120L
         }
     }

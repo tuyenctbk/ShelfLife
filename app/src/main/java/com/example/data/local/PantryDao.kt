@@ -19,6 +19,12 @@ interface PantryDao {
     @Query("SELECT * FROM pantry_items WHERE isConsumed = 0 AND isWasted = 0 AND expiryDateMillis <= :thresholdMillis ORDER BY expiryDateMillis ASC")
     fun getItemsExpiringBefore(thresholdMillis: Long): Flow<List<PantryItem>>
 
+    @Query("SELECT * FROM pantry_items WHERE isConsumed = 0 AND isWasted = 0 AND quantity <= lowStockThreshold ORDER BY quantity ASC")
+    fun getLowStockItems(): Flow<List<PantryItem>>
+
+    @Query("SELECT * FROM pantry_items WHERE isConsumed = 0 AND isWasted = 0 AND quantity <= lowStockThreshold ORDER BY quantity ASC")
+    suspend fun getLowStockItemsList(): List<PantryItem>
+
     @Query("SELECT * FROM pantry_items WHERE isConsumed = 1 ORDER BY expiryDateMillis DESC")
     fun getConsumedItems(): Flow<List<PantryItem>>
 

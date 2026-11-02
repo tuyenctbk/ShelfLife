@@ -314,6 +314,12 @@ fun PantryStatsScreen(
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
                         SettingsRow(
+                            icon = Icons.Default.Warning,
+                            iconTint = MaterialTheme.colorScheme.error,
+                            title = stringResource(R.string.btn_trigger_stock_check),
+                            onClick = { viewModel.triggerLowStockCheckNow(context) }
+                        )
+                        SettingsRow(
                             icon = Icons.Default.Star,
                             iconTint = Color(0xFFD97706),
                             title = stringResource(R.string.btn_rate_app),

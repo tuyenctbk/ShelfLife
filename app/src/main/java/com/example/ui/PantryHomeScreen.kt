@@ -47,6 +47,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -67,14 +71,19 @@ fun PantryHomeScreen(
 ) {
     val items by viewModel.filteredItems.collectAsState()
     val expiringItems by viewModel.expiringSoonItems.collectAsState()
+    val lowStockItems by viewModel.lowStockItems.collectAsState()
     val searchQuery by viewModel.searchQuery.collectAsState()
     val selectedLocation by viewModel.selectedLocation.collectAsState()
+    val selectedCategory by viewModel.selectedCategory.collectAsState()
+    val showOnlyLowStock by viewModel.showOnlyLowStock.collectAsState()
     val selectedItemForDetail by viewModel.selectedItemForDetail.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         val isWideScreen = maxWidth >= 600.dp
+        val isAnyFilterActive = selectedLocation != null || selectedCategory != null || searchQuery.isNotBlank() || showOnlyLowStock
 
         Column(
             modifier = Modifier
@@ -146,44 +155,79 @@ fun PantryHomeScreen(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            // Search Bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { viewModel.setSearchQuery(it) },
-                placeholder = {
-                    Text(
-                        text = stringResource(R.string.search_hint),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                },
-                leadingIcon = {
-                    Icon(imageVector = Icons.Default.Search, contentDescription = null)
-                },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { viewModel.setSearchQuery("") }) {
-                            Icon(imageVector = Icons.Default.Clear, contentDescription = "Clear")
-                        }
-                    }
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(14.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
-                    focusedBorderColor = MaterialTheme.colorScheme.primary
-                ),
+            // Search Bar at top of pantry inventory view
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
                     .testTag("pantry_search_bar")
-            )
+            ) {
+                OutlinedTextField(
+                    value = searchQuery,
+                    onValueChange = { viewModel.setSearchQuery(it) },
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.search_hint),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(imageVector = Icons.Default.Search, contentDescription = null)
+                    },
+                    trailingIcon = {
+                        if (searchQuery.isNotEmpty()) {
+                            IconButton(
+                                onClick = {
+                                    viewModel.setSearchQuery("")
+                                    focusManager.clearFocus()
+                                },
+                                modifier = Modifier.testTag("clear_search_button")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Clear,
+                                    contentDescription = stringResource(R.string.cd_clear_search)
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Search
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onSearch = { focusManager.clearFocus() }
+                    ),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        unfocusedBorderColor = MaterialTheme.colorScheme.surfaceVariant,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("search_bar")
+                )
+            }
 
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
-            // Storage Location Filter Chips (Scrollable horizontally to prevent clipping)
-            StorageFilterChips(
+            // Storage Location & Low Stock Filter Chips (Scrollable horizontally)
+            com.example.ui.components.StorageFilterChips(
                 selectedLocation = selectedLocation,
                 onLocationSelected = { viewModel.setSelectedLocation(it) },
+                showOnlyLowStock = showOnlyLowStock,
+                lowStockCount = lowStockItems.size,
+                onLowStockToggled = { viewModel.setShowOnlyLowStock(!showOnlyLowStock) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            // Food Category / Type Filter Chips (e.g., Dairy, Produce, Grains)
+            com.example.ui.components.CategoryFilterChips(
+                selectedCategory = selectedCategory,
+                onCategorySelected = { viewModel.setSelectedCategory(it) },
                 modifier = Modifier
                     .fillMaxWidth()
                     .horizontalScroll(rememberScrollState())
@@ -220,7 +264,15 @@ fun PantryHomeScreen(
                         )
                         Spacer(modifier = Modifier.height(12.dp))
                         Text(
-                            text = if (searchQuery.isNotBlank()) stringResource(R.string.empty_search_results, searchQuery) else stringResource(R.string.empty_pantry_title),
+                            text = if (isAnyFilterActive) {
+                                if (searchQuery.isNotBlank()) {
+                                    stringResource(R.string.empty_search_results, searchQuery)
+                                } else {
+                                    stringResource(R.string.empty_filter_title)
+                                }
+                            } else {
+                                stringResource(R.string.empty_pantry_title)
+                            },
                             fontWeight = FontWeight.Bold,
                             fontSize = 18.sp,
                             color = MaterialTheme.colorScheme.onSurface,
@@ -228,21 +280,38 @@ fun PantryHomeScreen(
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = stringResource(R.string.empty_pantry_body),
+                            text = if (isAnyFilterActive) {
+                                stringResource(R.string.empty_filter_body)
+                            } else {
+                                stringResource(R.string.empty_pantry_body)
+                            },
                             fontSize = 13.sp,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                             modifier = Modifier.padding(horizontal = 16.dp)
                         )
                         Spacer(modifier = Modifier.height(16.dp))
-                        Button(
-                            onClick = onNavigateToScanner,
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Icon(imageVector = Icons.Default.QrCodeScanner, contentDescription = null)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(R.string.empty_pantry_scan_btn))
+                        if (isAnyFilterActive) {
+                            Button(
+                                onClick = { viewModel.clearFilters() },
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                shape = RoundedCornerShape(12.dp),
+                                modifier = Modifier.testTag("clear_filters_button")
+                            ) {
+                                Icon(imageVector = Icons.Default.Clear, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(stringResource(R.string.clear_filters))
+                            }
+                        } else {
+                            Button(
+                                onClick = onNavigateToScanner,
+                                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                shape = RoundedCornerShape(12.dp)
+                            ) {
+                                Icon(imageVector = Icons.Default.QrCodeScanner, contentDescription = null)
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(stringResource(R.string.empty_pantry_scan_btn))
+                            }
                         }
                     }
                 }

@@ -60,9 +60,10 @@ fun AddItemDialog(
 
     var name by remember { mutableStateOf("") }
     var brand by remember { mutableStateOf("") }
-    var category by remember { mutableStateOf("Produce") }
+    var selectedCategory by remember { mutableStateOf(com.example.data.model.PantryCategory.PRODUCE) }
     var quantityText by remember { mutableStateOf("1") }
     var unitText by remember { mutableStateOf("item") }
+    var lowStockThresholdText by remember { mutableStateOf("1") }
     var selectedLocation by remember { mutableStateOf(StorageLocation.FRIDGE) }
     var expiryDays by remember { mutableIntStateOf(3) }
     var notes by remember { mutableStateOf("") }
@@ -94,7 +95,7 @@ fun AddItemDialog(
                         fontSize = 18.sp
                     )
                     IconButton(onClick = onDismiss) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close")
+                        Icon(imageVector = Icons.Default.Close, contentDescription = stringResource(R.string.cd_close_dialog))
                     }
                 }
 
@@ -121,6 +122,59 @@ fun AddItemDialog(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Food Category Selection
+                Text(stringResource(R.string.add_item_category_label), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Spacer(modifier = Modifier.height(6.dp))
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                ) {
+                    com.example.data.model.PantryCategory.entries.forEach { cat ->
+                        val isCatSelected = selectedCategory == cat
+                        Surface(
+                            color = if (isCatSelected) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceVariant,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable {
+                                    selectedCategory = cat
+                                    // Smart default storage location based on selected category
+                                    when (cat) {
+                                        com.example.data.model.PantryCategory.FROZEN -> selectedLocation = StorageLocation.FREEZER
+                                        com.example.data.model.PantryCategory.DAIRY,
+                                        com.example.data.model.PantryCategory.PRODUCE,
+                                        com.example.data.model.PantryCategory.MEAT -> selectedLocation = StorageLocation.FRIDGE
+                                        else -> selectedLocation = StorageLocation.PANTRY
+                                    }
+                                }
+                                .testTag("add_dialog_category_${cat.name.lowercase()}")
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            ) {
+                                Icon(
+                                    imageVector = cat.getIcon(),
+                                    contentDescription = null,
+                                    tint = if (isCatSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Spacer(modifier = Modifier.width(4.dp))
+                                Text(
+                                    text = stringResource(cat.displayNameRes),
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = if (isCatSelected) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
 
                 Spacer(modifier = Modifier.height(12.dp))
 
@@ -219,6 +273,14 @@ fun AddItemDialog(
                         singleLine = true,
                         modifier = Modifier.weight(1f)
                     )
+
+                    OutlinedTextField(
+                        value = lowStockThresholdText,
+                        onValueChange = { lowStockThresholdText = it },
+                        label = { Text(stringResource(R.string.low_stock_threshold_label)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(10.dp))
@@ -240,12 +302,13 @@ fun AddItemDialog(
                             val item = PantryItem(
                                 name = name.trim(),
                                 brand = brand.trim(),
-                                category = category,
+                                category = selectedCategory.id,
                                 quantity = quantityText.toDoubleOrNull() ?: 1.0,
                                 unit = unitText.trim(),
                                 storageLocation = selectedLocation.name,
                                 purchaseDateMillis = now,
                                 expiryDateMillis = now + TimeUnit.DAYS.toMillis(expiryDays.toLong()),
+                                lowStockThreshold = lowStockThresholdText.toDoubleOrNull() ?: 1.0,
                                 notes = notes.ifBlank { null }
                             )
                             onSave(item)

@@ -21,6 +21,14 @@ class PantryRepository(private val pantryDao: PantryDao) {
         return pantryDao.getItemsExpiringBefore(threeDaysAhead)
     }
 
+    fun getLowStockItems(): Flow<List<PantryItem>> {
+        return pantryDao.getLowStockItems()
+    }
+
+    suspend fun getLowStockItemsList(): List<PantryItem> {
+        return pantryDao.getLowStockItemsList()
+    }
+
     suspend fun insertItem(item: PantryItem): Long {
         return pantryDao.insertItem(item)
     }
@@ -80,7 +88,7 @@ class PantryRepository(private val pantryDao: PantryDao) {
                 PantryItem(
                     name = "Penne Rigate",
                     brand = "Barilla",
-                    category = "Pantry",
+                    category = "Grains",
                     quantity = 2.0,
                     unit = "boxes (16oz)",
                     storageLocation = StorageLocation.PANTRY.name,

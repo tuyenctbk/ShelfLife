@@ -23,6 +23,7 @@ data class PantryItem(
     val caloriesPer100g: Double? = null,
     val isConsumed: Boolean = false,
     val isWasted: Boolean = false,
+    val lowStockThreshold: Double = 1.0,
     val notes: String? = null
 ) {
     fun daysUntilExpiry(): Int {
@@ -41,4 +42,11 @@ data class PantryItem(
         if (isConsumed || isWasted) return false
         return daysUntilExpiry() < 0
     }
+
+    fun isLowStock(): Boolean {
+        if (isConsumed || isWasted) return false
+        return quantity <= lowStockThreshold
+    }
+
+    fun getPantryCategory(): PantryCategory = PantryCategory.fromString(category)
 }

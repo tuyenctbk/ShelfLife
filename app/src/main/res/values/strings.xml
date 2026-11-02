@@ -7,8 +7,23 @@
     <!-- Navigation Tabs -->
     <string name="tab_pantry">Pantry</string>
     <string name="tab_scan">Scan</string>
+    <string name="tab_shopping">Shopping</string>
     <string name="tab_rescue">Rescue</string>
     <string name="tab_impact">Impact</string>
+
+    <!-- Shopping List -->
+    <string name="shopping_list_title">Smart Shopping List</string>
+    <string name="shopping_list_subtitle">%1$d item(s) needed for restock</string>
+    <string name="shopping_quick_add_title">Quick Add to Shopping List</string>
+    <string name="shopping_add_hint">e.g. Milk, Eggs, Almonds...</string>
+    <string name="shopping_pending_header">Items to Buy (%1$d)</string>
+    <string name="shopping_purchased_header">Purchased / Restocked (%1$d)</string>
+    <string name="shopping_empty_title">Shopping List is Empty!</string>
+    <string name="shopping_empty_body">When pantry items fall below their threshold or are marked consumed/empty, they will appear here automatically.</string>
+    <string name="shopping_auto_badge">Auto-added</string>
+    <string name="shopping_clear_completed">Clear Completed</string>
+    <string name="btn_restock_to_pantry">Restock to Pantry</string>
+    <string name="msg_shopping_item_restocked">Restocked %1$s to pantry inventory!</string>
 
     <!-- Expiry Radar -->
     <string name="radar_active_title">EXPIRY RADAR ACTIVE</string>
@@ -138,4 +153,53 @@
     <string name="recipe_cuisine_suffix">%1$s Cuisine</string>
     <string name="status_energy_unit">%1$d kcal / 100g</string>
     <string name="app_up_to_date">ShelfLife is up to date (Version 1.0)</string>
+
+    <!-- Categories -->
+    <string name="category_all">All Types</string>
+    <string name="category_dairy">Dairy</string>
+    <string name="category_produce">Produce</string>
+    <string name="category_grains">Grains</string>
+    <string name="category_meat">Meat &amp; Protein</string>
+    <string name="category_pantry">Pantry Staples</string>
+    <string name="category_frozen">Frozen</string>
+    <string name="category_snacks">Snacks</string>
+    <string name="category_beverages">Beverages</string>
+    <string name="category_other">Other</string>
+
+    <!-- Category Filters -->
+    <string name="filter_type_label">Category / Type:</string>
+    <string name="filter_location_label">Storage Location:</string>
+    <string name="clear_filters">Clear Filters</string>
+    <string name="empty_filter_title">No items match your filters</string>
+    <string name="empty_filter_body">Try selecting a different category, location, or clearing the search query.</string>
+    <string name="add_item_category_label">Category *</string>
+
+    <!-- User Feedback Messages -->
+    <string name="msg_item_added">Added %1$s to pantry!</string>
+    <string name="msg_item_updated">Updated %1$s!</string>
+    <string name="msg_item_consumed">Awesome! Saved %1$s from food waste.</string>
+    <string name="msg_item_wasted">%1$s marked as expired.</string>
+    <string name="msg_item_removed">Removed %1$s.</string>
+    <string name="msg_product_not_found">Product not found in OpenFoodFacts database. You can still enter details manually!</string>
+
+    <!-- Badges & Content Descriptions -->
+    <string name="nutri_score_format">Nutri-Score %1$s</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_close_dialog">Close</string>
+    <string name="cd_dismiss">Dismiss</string>
+    <string name="cd_search_barcode">Search barcode</string>
+    <string name="cd_radar_icon">Radar</string>
+    <string name="cd_refresh_recipes">Refresh recipes</string>
+    <string name="cd_play_video">Watch video recipe</string>
+
+    <!-- Low Stock Notifications & Background Worker -->
+    <string name="low_stock_notification_title">Pantry Low Stock Alert</string>
+    <string name="low_stock_notification_text">%1$d item(s) running low: %2$s</string>
+    <string name="low_stock_channel_name">Low Stock Alerts</string>
+    <string name="low_stock_channel_desc">Alerts when pantry items fall below low stock threshold</string>
+    <string name="low_stock_badge">Low Stock</string>
+    <string name="low_stock_filter_chip">Low Stock (%1$d)</string>
+    <string name="low_stock_threshold_label">Low Stock Threshold</string>
+    <string name="btn_trigger_stock_check">Check Low Stock Now</string>
+    <string name="msg_low_stock_check_result">Low stock check finished: %1$d item(s) below threshold.</string>
 </resources>

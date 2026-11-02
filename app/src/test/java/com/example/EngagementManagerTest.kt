@@ -66,13 +66,29 @@ class EngagementManagerTest {
     }
 
     @Test
+    fun testAppStartProtection_noRateOrShareOnAppStart() {
+        engagementManager.recordLaunch()
+        engagementManager.recordLaunch()
+        engagementManager.recordRescuedItem()
+        engagementManager.recordRescuedItem()
+
+        // When isAppStart = true, RATE and SHARE must NEVER be returned
+        val suggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0", isAppStart = true)
+        assertEquals(SuggestionType.NONE, suggestion)
+
+        // But when triggered after a positive milestone (isAppStart = false), RATE is eligible
+        val milestoneSuggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0", isAppStart = false)
+        assertEquals(SuggestionType.RATE, milestoneSuggestion)
+    }
+
+    @Test
     fun testRateSuggestionQualifiesAfterMilestone() {
         engagementManager.recordLaunch()
         engagementManager.recordLaunch() // launch count = 2
         engagementManager.recordRescuedItem()
         engagementManager.recordRescuedItem() // rescued count = 2
 
-        val suggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0")
+        val suggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0", isAppStart = false)
         assertEquals(SuggestionType.RATE, suggestion)
     }
 
@@ -84,19 +100,19 @@ class EngagementManagerTest {
         engagementManager.recordRescuedItem()
 
         // First check qualifies for Rate
-        val firstSuggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0")
+        val firstSuggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0", isAppStart = false)
         assertEquals(SuggestionType.RATE, firstSuggestion)
 
         // Mark shown in current session
         engagementManager.markSuggestionShown(SuggestionType.RATE)
 
         // Subsequent check in the same session must be NONE
-        val secondSuggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0")
+        val secondSuggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0", isAppStart = false)
         assertEquals(SuggestionType.NONE, secondSuggestion)
     }
 
     @Test
-    fun testGlobalCooldown_suppressesAutoPopupsForThreeDays() {
+    fun testGlobalCooldown_suppressesAutoPopupsForSevenDays() {
         engagementManager.recordLaunch()
         engagementManager.recordLaunch()
         engagementManager.recordRescuedItem()
@@ -109,8 +125,8 @@ class EngagementManagerTest {
         // Reset session to simulate new app launch 1 hour later
         engagementManager.resetSessionPrompt()
 
-        // Still blocked by 3-day global cooldown
-        val suggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0")
+        // Still blocked by 7-day global cooldown
+        val suggestion = engagementManager.checkNextAutoSuggestion(currentVersion = "1.0", isAppStart = false)
         assertEquals(SuggestionType.NONE, suggestion)
     }
 
@@ -130,10 +146,9 @@ class EngagementManagerTest {
     @Test
     fun testMaxDismissals_permanentlySuppressesRating() {
         engagementManager.onUserDismissedRating(neverAskAgain = false)
-        engagementManager.onUserDismissedRating(neverAskAgain = false)
-        engagementManager.onUserDismissedRating(neverAskAgain = false) // 3 times
+        engagementManager.onUserDismissedRating(neverAskAgain = false) // 2 times (MAX_RATING_DISMISSALS = 2)
 
-        assertEquals(3, engagementManager.getUsageStats().ratingDismissCount)
+        assertEquals(2, engagementManager.getUsageStats().ratingDismissCount)
         assertFalse(engagementManager.shouldShowRatingPrompt(isManual = false))
     }
 

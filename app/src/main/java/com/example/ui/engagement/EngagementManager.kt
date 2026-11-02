@@ -73,13 +73,13 @@ class EngagementManager(context: Context) {
         private const val KEY_DISMISSED_UPDATE_VERSION = "key_dismissed_update_version"
         private const val KEY_LATEST_AVAILABLE_VERSION = "key_latest_available_version"
 
-        // Strict Anti-Nagging Cooldowns & Limits
-        val GLOBAL_COOLDOWN_MS = TimeUnit.DAYS.toMillis(3)       // 3 days between ANY auto popup
-        val COOLDOWN_DAYS_RATING = TimeUnit.DAYS.toMillis(7)     // 7 days between rating prompts
+        // Strict Anti-Nagging Cooldowns & Limits (Never bother users repeatedly)
+        val GLOBAL_COOLDOWN_MS = TimeUnit.DAYS.toMillis(7)       // At least 7 days between ANY auto popup
+        val COOLDOWN_DAYS_RATING = TimeUnit.DAYS.toMillis(14)    // 14 days between rating prompts
         val COOLDOWN_DAYS_SHARE = TimeUnit.DAYS.toMillis(14)     // 14 days between share prompts
         val COOLDOWN_DAYS_UPDATE = TimeUnit.DAYS.toMillis(7)     // 7 days between update prompts
 
-        const val MAX_RATING_DISMISSALS = 3
+        const val MAX_RATING_DISMISSALS = 2                      // Respect user intent: stop after 2 dismissals
         const val MAX_SHARE_DISMISSALS = 2
         const val MAX_UPDATE_DISMISSALS = 3
         const val MIN_LAUNCHES_BEFORE_AUTO_POPUP = 2
@@ -143,13 +143,14 @@ class EngagementManager(context: Context) {
      * Evaluates whether an auto popup suggestion is qualified right now.
      * Enforces:
      * 1. At most 1 suggestion per app session.
-     * 2. Global cooldown between ANY suggestion (at least 3 days).
-     * 3. User experience threshold (not on first day/launch).
+     * 2. Global cooldown between ANY suggestion (at least 7 days).
+     * 3. NEVER interrupt users with Rate or Share on app launch/startup.
      * 4. Priority order: Update -> Rate -> Share.
      */
     fun checkNextAutoSuggestion(
         currentVersion: String,
-        latestVersion: String? = getLatestAvailableVersion()
+        latestVersion: String? = getLatestAvailableVersion(),
+        isAppStart: Boolean = false
     ): SuggestionType {
         // Rule 1: Never interrupt more than once in the same session
         if (sessionPromptShown) return SuggestionType.NONE
@@ -158,7 +159,7 @@ class EngagementManager(context: Context) {
         val launches = prefs.getInt(KEY_LAUNCH_COUNT, 0)
         if (launches < MIN_LAUNCHES_BEFORE_AUTO_POPUP) return SuggestionType.NONE
 
-        // Rule 3: Enforce global cooldown across all auto popups
+        // Rule 3: Enforce global cooldown across all auto popups (7 days)
         val lastAnyPopup = prefs.getLong(KEY_LAST_ANY_POPUP_TIMESTAMP, 0L)
         val now = System.currentTimeMillis()
         if (now - lastAnyPopup < GLOBAL_COOLDOWN_MS) return SuggestionType.NONE
@@ -166,6 +167,12 @@ class EngagementManager(context: Context) {
         // Priority 1: Check for App Update
         if (!latestVersion.isNullOrBlank() && shouldShowUpdatePrompt(currentVersion, latestVersion, isManual = false)) {
             return SuggestionType.UPDATE
+        }
+
+        // Rule 4: NEVER show Rate App or Share App on app launch/cold start!
+        // These are strictly reserved for joyful milestone moments (e.g. after rescuing an item)
+        if (isAppStart) {
+            return SuggestionType.NONE
         }
 
         // Priority 2: Check for Rating suggestion (positive sentiment moment)
