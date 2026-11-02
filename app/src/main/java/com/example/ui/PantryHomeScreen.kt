@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Kitchen
 import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material.icons.filled.Search
@@ -61,6 +62,11 @@ import com.example.ui.components.ExpiryRadarBanner
 import com.example.ui.components.ItemDetailSheet
 import com.example.ui.components.PantryItemCard
 import com.example.ui.components.StorageFilterChips
+import com.example.ui.engagement.ActiveSupporterBadge
+import com.example.ui.engagement.DonationDialog
+import com.example.ui.engagement.HomeDonationBanner
+import com.example.ui.engagement.MilestoneCelebrationDialog
+import com.example.ui.engagement.PostOperationSuccessCard
 
 @Composable
 fun PantryHomeScreen(
@@ -77,8 +83,13 @@ fun PantryHomeScreen(
     val selectedCategory by viewModel.selectedCategory.collectAsState()
     val showOnlyLowStock by viewModel.showOnlyLowStock.collectAsState()
     val selectedItemForDetail by viewModel.selectedItemForDetail.collectAsState()
+    val postOperationSavedItem by viewModel.postOperationSavedItem.collectAsState()
+    val celebrateMilestone by viewModel.celebrateMilestone.collectAsState()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var showDonationDialog by remember { mutableStateOf(false) }
+    var isSupporter by remember { mutableStateOf(viewModel.engagementManager.isSupporter()) }
+    var showDonationBanner by remember { mutableStateOf(viewModel.engagementManager.shouldShowDonationBanner()) }
     val focusManager = LocalFocusManager.current
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
@@ -136,20 +147,41 @@ fun PantryHomeScreen(
                     )
                 }
 
-                OutlinedButton(
-                    onClick = { showAddDialog = true },
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.testTag("quick_add_button")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.quick_add),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.Bold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
+                    if (isSupporter) {
+                        ActiveSupporterBadge()
+                    }
+                    IconButton(
+                        onClick = { showDonationDialog = true },
+                        modifier = Modifier
+                            .size(38.dp)
+                            .testTag("action_support_dev")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Favorite,
+                            contentDescription = stringResource(R.string.donation_dialog_title),
+                            tint = if (isSupporter) androidx.compose.ui.graphics.Color(0xFFD97706) else MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { showAddDialog = true },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.testTag("quick_add_button")
+                    ) {
+                        Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(
+                            text = stringResource(R.string.quick_add),
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
 
@@ -240,6 +272,33 @@ fun PantryHomeScreen(
                 ExpiryRadarBanner(
                     expiringItems = expiringItems,
                     onFindRecipesClicked = onNavigateToRecipes
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+
+            // Post-Operation Success Card (Value Realization Moment, e.g. after item consumed / saved)
+            postOperationSavedItem?.let { savedName ->
+                PostOperationSuccessCard(
+                    itemName = savedName,
+                    onTipDevClick = {
+                        viewModel.dismissPostOperationSuccess()
+                        showDonationDialog = true
+                    },
+                    onDismissClick = {
+                        viewModel.dismissPostOperationSuccess()
+                    }
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+            }
+
+            // Home Screen Compact Donation Banner (Smart engagement: 3+ operations, 3+ launches, 2+ days)
+            if (showDonationBanner && !isSupporter) {
+                HomeDonationBanner(
+                    onSupportClick = { showDonationDialog = true },
+                    onDismissClick = {
+                        viewModel.engagementManager.onDismissDonationBanner()
+                        showDonationBanner = false
+                    }
                 )
                 Spacer(modifier = Modifier.height(10.dp))
             }
@@ -376,6 +435,34 @@ fun PantryHomeScreen(
             onSave = { newItem ->
                 viewModel.savePantryItem(newItem)
                 showAddDialog = false
+            }
+        )
+    }
+
+    // Milestone Celebration Dialog
+    celebrateMilestone?.let { milestoneCount ->
+        MilestoneCelebrationDialog(
+            milestoneCount = milestoneCount,
+            onSupportClick = {
+                viewModel.dismissMilestoneCelebration()
+                viewModel.engagementManager.onMilestoneCelebrated(milestoneCount)
+                showDonationDialog = true
+            },
+            onDismissClick = {
+                viewModel.dismissMilestoneCelebration()
+                viewModel.engagementManager.onMilestoneCelebrated(milestoneCount)
+            }
+        )
+    }
+
+    // Multi-method Donation Dialog
+    if (showDonationDialog) {
+        DonationDialog(
+            engagementManager = viewModel.engagementManager,
+            onDismiss = { showDonationDialog = false },
+            onDonated = {
+                isSupporter = true
+                showDonationBanner = false
             }
         )
     }

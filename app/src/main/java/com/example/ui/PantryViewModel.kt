@@ -24,6 +24,7 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
     private val pantryRepository: PantryRepository
     private val shoppingListRepository: ShoppingListRepository
     private val foodApiRepository = FoodApiRepository()
+    val engagementManager = com.example.ui.engagement.EngagementManager(application)
 
     init {
         val db = AppDatabase.getDatabase(application)
@@ -124,6 +125,24 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
     private val _userMessage = MutableStateFlow<String?>(null)
     val userMessage: StateFlow<String?> = _userMessage.asStateFlow()
 
+    private val _postOperationSavedItem = MutableStateFlow<String?>(null)
+    val postOperationSavedItem: StateFlow<String?> = _postOperationSavedItem.asStateFlow()
+
+    private val _celebrateMilestone = MutableStateFlow<Int?>(null)
+    val celebrateMilestone: StateFlow<Int?> = _celebrateMilestone.asStateFlow()
+
+    fun dismissPostOperationSuccess() {
+        _postOperationSavedItem.value = null
+    }
+
+    fun dismissMilestoneCelebration() {
+        val milestone = _celebrateMilestone.value
+        if (milestone != null) {
+            engagementManager.onMilestoneCelebrated(milestone)
+        }
+        _celebrateMilestone.value = null
+    }
+
     fun setSearchQuery(query: String) {
         _searchQuery.value = query
     }
@@ -202,6 +221,11 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
             val id = pantryRepository.insertItem(item)
             val insertedItem = item.copy(id = id)
             shoppingListRepository.autoCheckAndAddPantryItem(insertedItem)
+            engagementManager.recordItemAdded()
+            val milestone = engagementManager.recordSuccessfulOperation()
+            if (milestone != null) {
+                _celebrateMilestone.value = milestone
+            }
             _scannedItem.value = null
             _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_item_added, item.name)
         }
@@ -220,6 +244,12 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
         viewModelScope.launch {
             pantryRepository.markAsConsumed(item.id)
             shoppingListRepository.autoCheckAndAddPantryItem(item.copy(isConsumed = true))
+            engagementManager.recordRescuedItem()
+            val milestone = engagementManager.recordSuccessfulOperation()
+            if (milestone != null) {
+                _celebrateMilestone.value = milestone
+            }
+            _postOperationSavedItem.value = item.name
             if (_selectedItemForDetail.value?.id == item.id) {
                 _selectedItemForDetail.value = null
             }
@@ -281,6 +311,10 @@ class PantryViewModel(application: Application) : AndroidViewModel(application) 
                     unit = shoppingItem.unit
                 )
                 pantryRepository.insertItem(newItem)
+            }
+            val milestone = engagementManager.recordSuccessfulOperation()
+            if (milestone != null) {
+                _celebrateMilestone.value = milestone
             }
             _userMessage.value = getApplication<Application>().getString(com.example.R.string.msg_shopping_item_restocked, shoppingItem.name)
         }

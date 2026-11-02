@@ -28,12 +28,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Eco
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Kitchen
+import androidx.compose.material.icons.filled.LocalCafe
 import androidx.compose.material.icons.filled.Policy
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -59,6 +63,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.model.PantryItem
+import com.example.ui.engagement.ActiveSupporterBadge
+import com.example.ui.engagement.DonationDialog
 import com.example.ui.engagement.EngagementManager
 import com.example.ui.engagement.PrivacyPolicyDialog
 import com.example.ui.engagement.RateAppDialog
@@ -84,6 +90,8 @@ fun PantryStatsScreen(
     var showShareDialog by remember { mutableStateOf(false) }
     var showUpdateDialog by remember { mutableStateOf(false) }
     var showPrivacyDialog by remember { mutableStateOf(false) }
+    var showDonationDialog by remember { mutableStateOf(false) }
+    var isSupporter by remember { mutableStateOf(engagementManager.isSupporter()) }
 
     Box(
         modifier = modifier.fillMaxSize(),
@@ -305,6 +313,75 @@ fun PantryStatsScreen(
                 )
             }
 
+            // Dedicated Support Development Card (Strategic Placement 3.2: 100% Offline & Ad-Free)
+            item {
+                val isDark = isSystemInDarkTheme()
+                Card(
+                    shape = RoundedCornerShape(16.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = if (isDark) Color(0xFF261D10) else Color(0xFFFFFBEB)
+                    ),
+                    border = androidx.compose.foundation.BorderStroke(
+                        1.dp,
+                        if (isDark) Color(0xFFD97706).copy(alpha = 0.5f) else Color(0xFFFDE68A)
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("settings_support_dev_card")
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Icon(
+                                    imageVector = Icons.Default.Favorite,
+                                    contentDescription = null,
+                                    tint = Color(0xFFE11D48),
+                                    modifier = Modifier.size(22.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.settings_support_dev_title),
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 15.sp,
+                                    color = if (isDark) Color(0xFFFDE68A) else Color(0xFF92400E)
+                                )
+                            }
+                            if (isSupporter) {
+                                ActiveSupporterBadge()
+                            }
+                        }
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Text(
+                            text = if (isSupporter) stringResource(R.string.settings_supporter_active_desc) else stringResource(R.string.settings_support_dev_desc),
+                            fontSize = 12.sp,
+                            color = if (isDark) Color(0xFFFEF3C7) else Color(0xFF78350F)
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Button(
+                            onClick = { showDonationDialog = true },
+                            shape = RoundedCornerShape(10.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = if (isDark) Color(0xFFF59E0B) else Color(0xFFD97706),
+                                contentColor = if (isDark) Color(0xFF1E1508) else Color.White
+                            ),
+                            modifier = Modifier.testTag("settings_support_button")
+                        ) {
+                            Icon(imageVector = Icons.Default.LocalCafe, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = stringResource(R.string.btn_support_dev),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp
+                            )
+                        }
+                    }
+                }
+            }
+
             item {
                 Card(
                     shape = RoundedCornerShape(16.dp),
@@ -313,6 +390,12 @@ fun PantryStatsScreen(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(8.dp)) {
+                        SettingsRow(
+                            icon = Icons.Default.Favorite,
+                            iconTint = Color(0xFFE11D48),
+                            title = stringResource(R.string.donation_dialog_title),
+                            onClick = { showDonationDialog = true }
+                        )
                         SettingsRow(
                             icon = Icons.Default.Warning,
                             iconTint = MaterialTheme.colorScheme.error,
@@ -476,6 +559,16 @@ fun PantryStatsScreen(
     if (showPrivacyDialog) {
         PrivacyPolicyDialog(
             onDismiss = { showPrivacyDialog = false }
+        )
+    }
+
+    if (showDonationDialog) {
+        DonationDialog(
+            engagementManager = engagementManager,
+            onDismiss = { showDonationDialog = false },
+            onDonated = {
+                isSupporter = true
+            }
         )
     }
 }

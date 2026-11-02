@@ -19,7 +19,10 @@ data class AppUsageStats(
     val ratingDismissCount: Int,
     val shareDismissCount: Int,
     val updateDismissCount: Int,
-    val lastDismissedUpdateVersion: String?
+    val lastDismissedUpdateVersion: String?,
+    val isSupporter: Boolean = false,
+    val supporterTier: String? = null,
+    val operationsCount: Int = 0
 )
 
 /**
@@ -29,7 +32,8 @@ enum class SuggestionType {
     NONE,
     UPDATE,
     RATE,
-    SHARE
+    SHARE,
+    DONATE
 }
 
 /**
@@ -73,16 +77,31 @@ class EngagementManager(context: Context) {
         private const val KEY_DISMISSED_UPDATE_VERSION = "key_dismissed_update_version"
         private const val KEY_LATEST_AVAILABLE_VERSION = "key_latest_available_version"
 
+        // Donation & Supporter Keys
+        private const val KEY_IS_SUPPORTER = "key_is_supporter"
+        private const val KEY_SUPPORTER_TIER = "key_supporter_tier"
+        private const val KEY_OPERATIONS_COUNT = "key_operations_count"
+        private const val KEY_LAST_DONATION_POPUP = "key_last_donation_popup"
+        private const val KEY_LAST_DONATION_BANNER_DISMISS = "key_last_donation_banner_dismiss"
+        private const val KEY_LAST_MILESTONE_CELEBRATED = "key_last_milestone_celebrated"
+
         // Strict Anti-Nagging Cooldowns & Limits (Never bother users repeatedly)
         val GLOBAL_COOLDOWN_MS = TimeUnit.DAYS.toMillis(7)       // At least 7 days between ANY auto popup
         val COOLDOWN_DAYS_RATING = TimeUnit.DAYS.toMillis(14)    // 14 days between rating prompts
         val COOLDOWN_DAYS_SHARE = TimeUnit.DAYS.toMillis(14)     // 14 days between share prompts
         val COOLDOWN_DAYS_UPDATE = TimeUnit.DAYS.toMillis(7)     // 7 days between update prompts
+        val COOLDOWN_DONATION_BANNER_MS = TimeUnit.DAYS.toMillis(14) // 14 days banner dismissal cooldown
+        val COOLDOWN_DONATION_POPUP_MS = TimeUnit.DAYS.toMillis(30)  // 30 days between auto donation popups
 
         const val MAX_RATING_DISMISSALS = 2                      // Respect user intent: stop after 2 dismissals
         const val MAX_SHARE_DISMISSALS = 2
         const val MAX_UPDATE_DISMISSALS = 3
         const val MIN_LAUNCHES_BEFORE_AUTO_POPUP = 2
+
+        const val MIN_OPERATIONS_FOR_BANNER = 3
+        const val MIN_LAUNCHES_FOR_BANNER = 3
+        const val MIN_DAYS_FOR_BANNER = 2
+        const val MIN_OPERATIONS_FOR_AUTO_POPUP = 7
     }
 
     // ==========================================
@@ -111,6 +130,27 @@ class EngagementManager(context: Context) {
     fun recordRecipeCooked() {
         val current = prefs.getInt(KEY_RECIPES_COOKED_COUNT, 0)
         prefs.edit().putInt(KEY_RECIPES_COOKED_COUNT, current + 1).apply()
+        recordSuccessfulOperation()
+    }
+
+    fun recordSuccessfulOperation(): Int? {
+        val current = prefs.getInt(KEY_OPERATIONS_COUNT, 0) + 1
+        prefs.edit().putInt(KEY_OPERATIONS_COUNT, current).apply()
+
+        // Check celebratory milestones: 5, 10, 25, 50 operations
+        val lastMilestone = prefs.getInt(KEY_LAST_MILESTONE_CELEBRATED, 0)
+        val milestone = when {
+            current >= 50 && lastMilestone < 50 -> 50
+            current >= 25 && lastMilestone < 25 -> 25
+            current >= 10 && lastMilestone < 10 -> 10
+            current >= 5 && lastMilestone < 5 -> 5
+            else -> null
+        }
+        return milestone
+    }
+
+    fun onMilestoneCelebrated(milestone: Int) {
+        prefs.edit().putInt(KEY_LAST_MILESTONE_CELEBRATED, milestone).apply()
     }
 
     /**
@@ -131,7 +171,10 @@ class EngagementManager(context: Context) {
             ratingDismissCount = prefs.getInt(KEY_RATING_DISMISS_COUNT, 0),
             shareDismissCount = prefs.getInt(KEY_SHARE_DISMISS_COUNT, 0),
             updateDismissCount = prefs.getInt(KEY_UPDATE_DISMISS_COUNT, 0),
-            lastDismissedUpdateVersion = prefs.getString(KEY_DISMISSED_UPDATE_VERSION, null)
+            lastDismissedUpdateVersion = prefs.getString(KEY_DISMISSED_UPDATE_VERSION, null),
+            isSupporter = prefs.getBoolean(KEY_IS_SUPPORTER, false),
+            supporterTier = prefs.getString(KEY_SUPPORTER_TIER, null),
+            operationsCount = prefs.getInt(KEY_OPERATIONS_COUNT, 0)
         )
     }
 
@@ -144,8 +187,8 @@ class EngagementManager(context: Context) {
      * Enforces:
      * 1. At most 1 suggestion per app session.
      * 2. Global cooldown between ANY suggestion (at least 7 days).
-     * 3. NEVER interrupt users with Rate or Share on app launch/startup.
-     * 4. Priority order: Update -> Rate -> Share.
+     * 3. NEVER interrupt users with Rate, Share, or Donation on app launch/startup.
+     * 4. Priority order: Update -> Rate -> Share -> Donate.
      */
     fun checkNextAutoSuggestion(
         currentVersion: String,
@@ -169,7 +212,7 @@ class EngagementManager(context: Context) {
             return SuggestionType.UPDATE
         }
 
-        // Rule 4: NEVER show Rate App or Share App on app launch/cold start!
+        // Rule 4: NEVER show Rate App, Share App, or Donation on app launch/cold start!
         // These are strictly reserved for joyful milestone moments (e.g. after rescuing an item)
         if (isAppStart) {
             return SuggestionType.NONE
@@ -183,6 +226,11 @@ class EngagementManager(context: Context) {
         // Priority 3: Check for Share suggestion (community impact milestone)
         if (shouldShowSharePrompt(isManual = false)) {
             return SuggestionType.SHARE
+        }
+
+        // Priority 4: Check for Support / Donation suggestion
+        if (shouldShowAutoDonationPrompt(isAppStart = false)) {
+            return SuggestionType.DONATE
         }
 
         return SuggestionType.NONE
@@ -207,9 +255,77 @@ class EngagementManager(context: Context) {
             SuggestionType.SHARE -> {
                 editor.putLong(KEY_LAST_SHARE_PROMPT, now)
             }
+            SuggestionType.DONATE -> {
+                editor.putLong(KEY_LAST_DONATION_POPUP, now)
+            }
             SuggestionType.NONE -> Unit
         }
         editor.apply()
+    }
+
+    // ==========================================
+    // Donation & Supporter Logic
+    // ==========================================
+
+    fun isSupporter(): Boolean = prefs.getBoolean(KEY_IS_SUPPORTER, false)
+
+    fun getSupporterTier(): String? = prefs.getString(KEY_SUPPORTER_TIER, null)
+
+    fun onUserDonated(tierName: String) {
+        val now = System.currentTimeMillis()
+        prefs.edit()
+            .putBoolean(KEY_IS_SUPPORTER, true)
+            .putString(KEY_SUPPORTER_TIER, tierName)
+            .putLong(KEY_LAST_DONATION_POPUP, now)
+            .putLong(KEY_LAST_ANY_POPUP_TIMESTAMP, now)
+            .apply()
+    }
+
+    fun shouldShowDonationBanner(): Boolean {
+        if (isSupporter()) return false
+        val days = getUsageStats().daysSinceInstall
+        val launches = prefs.getInt(KEY_LAUNCH_COUNT, 0)
+        val operations = prefs.getInt(KEY_OPERATIONS_COUNT, 0)
+
+        if (days < MIN_DAYS_FOR_BANNER || launches < MIN_LAUNCHES_FOR_BANNER || operations < MIN_OPERATIONS_FOR_BANNER) {
+            return false
+        }
+
+        val lastDismiss = prefs.getLong(KEY_LAST_DONATION_BANNER_DISMISS, 0L)
+        val now = System.currentTimeMillis()
+        if (now - lastDismiss < COOLDOWN_DONATION_BANNER_MS) {
+            return false
+        }
+
+        return true
+    }
+
+    fun onDismissDonationBanner() {
+        val now = System.currentTimeMillis()
+        prefs.edit()
+            .putLong(KEY_LAST_DONATION_BANNER_DISMISS, now)
+            .apply()
+    }
+
+    fun shouldShowAutoDonationPrompt(isAppStart: Boolean = false): Boolean {
+        if (isAppStart) return false
+        if (isSupporter()) return false
+        val operations = prefs.getInt(KEY_OPERATIONS_COUNT, 0)
+        if (operations < MIN_OPERATIONS_FOR_AUTO_POPUP) return false
+
+        val lastPrompt = prefs.getLong(KEY_LAST_DONATION_POPUP, 0L)
+        val now = System.currentTimeMillis()
+        if (now - lastPrompt < COOLDOWN_DONATION_POPUP_MS) return false
+
+        return true
+    }
+
+    fun onDismissAutoDonationPrompt() {
+        val now = System.currentTimeMillis()
+        prefs.edit()
+            .putLong(KEY_LAST_DONATION_POPUP, now)
+            .putLong(KEY_LAST_ANY_POPUP_TIMESTAMP, now)
+            .apply()
     }
 
     // ==========================================

@@ -164,3 +164,24 @@ ShelfLife is an intelligent pantry management and food-waste prevention Android 
    - Days remaining countdown chip with intuitive color ramp.
 4. **`RecipeDetailBottomSheet`**:
    - Full recipe breakdown, ingredient checkboxes, and YouTube tutorial link.
+
+---
+
+### 5. Mobile Application Donation Methods & Optimal UX Placement Strategy
+
+- **Multi-Channel Donation System**:
+  - **Google Play In-App Purchase**: 4 tiers (Tier 1: $1.99 Espresso Tip, Tier 2: $4.99 Pantry Helper, Tier 3: $9.99 Food Hero, Tier 4: $19.99 Patron Sponsor). Automatically marks user as permanent supporter with golden badge.
+  - **PayPal & Live QR Code**: Custom presets ($3, $5, $10, Any Amount), direct link opening via browser/app, clipboard copy, and zero-dependency offline Canvas QR code matrix generator.
+  - **Web Platform (Ko-fi)**: Direct link button and fallback clipboard copy.
+- **Smart Display Locations & Trigger Logic**:
+  - **Satisfaction Safeguard**: Prompts are NEVER shown to new users or on cold app start (`isAppStart = true`).
+  - **Home Screen Compact Banner**: Appears only after 3+ successful operations, 3+ launches, and 2+ days since installation. 14-day dismissal cooldown.
+  - **Smart Auto-Prompt Dialog**: Triggered after 7+ successful operations with 30-day cooldown.
+  - **Main Header Action Bar**: Persistent heart action icon and Active Supporter Badge.
+  - **Post-Operation Success Card (Value Realization Moment)**: Shown immediately after consuming/saving a grocery item from waste.
+  - **About & Settings Screen**: Dedicated "Support Development" card highlighting 100% offline & ad-free software.
+  - **Milestone Achievements**: Celebratory dialog triggered on 5, 10, 25, and 50 successful pantry operations.
+  - **Active Supporter Badge**: Supporter status permanently silences all donation banners and prompts.
+- **Full Multi-Locale Localization**:
+  - 100% translated and XML apostrophe-escaped across all 19 supported locales (`ar`, `de`, `es`, `fr`, `hi`, `in`, `it`, `ja`, `ko`, `nl`, `pl`, `pt`, `ru`, `sv`, `th`, `tr`, `vi`, `zh-rCN`, `zh-rTW`).
+

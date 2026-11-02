@@ -202,4 +202,54 @@
     <string name="low_stock_threshold_label">Low Stock Threshold</string>
     <string name="btn_trigger_stock_check">Check Low Stock Now</string>
     <string name="msg_low_stock_check_result">Low stock check finished: %1$d item(s) below threshold.</string>
+
+    <!-- Donation & Support Strategy -->
+    <string name="donation_dialog_title">Support ShelfLife</string>
+    <string name="donation_dialog_subtitle">100% Offline, Ad-Free &amp; Privacy First</string>
+    <string name="tab_google_play">Google Play</string>
+    <string name="tab_paypal">PayPal / QR</string>
+    <string name="tab_kofi">Ko-fi</string>
+
+    <string name="donate_tier_1_title">Espresso Tip</string>
+    <string name="donate_tier_1_desc">A warm cup of coffee to fuel development</string>
+    <string name="donate_tier_2_title">Pantry Helper</string>
+    <string name="donate_tier_2_desc">Covers local-first optimization &amp; updates</string>
+    <string name="donate_tier_3_title">Food Hero</string>
+    <string name="donate_tier_3_desc">Milestone supporter badge &amp; eternal gratitude</string>
+    <string name="donate_tier_4_title">Patron Sponsor</string>
+    <string name="donate_tier_4_desc">Lifetime independent developer sponsor</string>
+
+    <string name="donation_google_play_info">Direct in-app tip via Google Play Billing. Fast, secure, and grants permanent Active Supporter status.</string>
+    <string name="donation_paypal_info">Support via PayPal direct transfer or scan the live QR code with any camera or banking app.</string>
+    <string name="donation_custom_amt">Any</string>
+    <string name="donation_scan_qr_hint">Scan QR code or click link below</string>
+    <string name="btn_open_paypal">Open PayPal.me</string>
+    <string name="btn_copy_link">Copy Link</string>
+    <string name="msg_link_copied">Donation link copied to clipboard!</string>
+    <string name="btn_already_donated">I\'ve already contributed</string>
+
+    <string name="donation_kofi_info">Tip on Ko-fi without fees. Perfect for indie app and open-source supporters.</string>
+    <string name="kofi_card_title">Buy me a Coffee on Ko-fi</string>
+    <string name="kofi_card_desc">Support independent software crafted to prevent household food waste.</string>
+    <string name="btn_open_kofi">Support on Ko-fi</string>
+
+    <string name="donation_thank_you_title">Thank You for Your Support!</string>
+    <string name="donation_thank_you_body">Your contribution (%1$s) helps keep ShelfLife completely ad-free, offline, and private.</string>
+    <string name="supporter_badge_label">Active Supporter</string>
+
+    <string name="banner_donation_title">Support Independent Development</string>
+    <string name="banner_donation_desc">ShelfLife is 100% offline and free of tracking. If it helped you save groceries, consider tipping!</string>
+    <string name="btn_support_dev">Support</string>
+
+    <string name="success_card_title">Groceries Rescued!</string>
+    <string name="success_card_desc">Saved %1$s from food waste! If ShelfLife saved you money today, consider buying the dev a coffee.</string>
+    <string name="btn_tip_dev">Tip Dev</string>
+
+    <string name="milestone_dialog_title">%1$d Grocery Tasks Completed!</string>
+    <string name="milestone_dialog_body">You\'ve reached a major milestone with %1$d successful pantry operations! Consider supporting independent ad-free development.</string>
+    <string name="btn_keep_going">Keep Going</string>
+
+    <string name="settings_support_dev_title">Support ShelfLife</string>
+    <string name="settings_support_dev_desc">100% Offline &amp; Ad-Free. Support independent development to keep pantry tools free for everyone.</string>
+    <string name="settings_supporter_active_desc">You are an honored Active Supporter! Thank you for backing independent software.</string>
 </resources>

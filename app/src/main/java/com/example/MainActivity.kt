@@ -130,10 +130,11 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
     var showAutoRateDialog by remember { mutableStateOf(false) }
     var showAutoShareDialog by remember { mutableStateOf(false) }
     var showAutoUpdateDialog by remember { mutableStateOf(false) }
+    var showAutoDonationDialog by remember { mutableStateOf(false) }
     var autoUpdateTargetVersion by remember { mutableStateOf("") }
 
     // Evaluates next suggestion according to usage milestones, priority and cooldowns
-    // Rate and Share are strictly NEVER shown on app start to prevent nagging the user
+    // Rate, Share, and Donation are strictly NEVER shown on app start to prevent nagging the user
     fun checkAndTriggerAutoSuggestion(isAppStart: Boolean = false) {
         when (val suggestion = engagementManager.checkNextAutoSuggestion(currentVersionName, isAppStart = isAppStart)) {
             SuggestionType.UPDATE -> {
@@ -152,6 +153,12 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
                 if (!isAppStart) {
                     engagementManager.markSuggestionShown(SuggestionType.SHARE)
                     showAutoShareDialog = true
+                }
+            }
+            SuggestionType.DONATE -> {
+                if (!isAppStart) {
+                    engagementManager.markSuggestionShown(SuggestionType.DONATE)
+                    showAutoDonationDialog = true
                 }
             }
             SuggestionType.NONE -> Unit
@@ -401,6 +408,19 @@ fun ShelfLifeApp(viewModel: PantryViewModel = viewModel()) {
             onShare = {
                 engagementManager.onUserShared()
                 showAutoShareDialog = false
+            }
+        )
+    }
+
+    if (showAutoDonationDialog) {
+        com.example.ui.engagement.DonationDialog(
+            engagementManager = engagementManager,
+            onDismiss = {
+                engagementManager.onDismissAutoDonationPrompt()
+                showAutoDonationDialog = false
+            },
+            onDonated = {
+                showAutoDonationDialog = false
             }
         )
     }
