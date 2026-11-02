@@ -91,7 +91,7 @@ class LowStockWorker(
             val itemNames = items.take(3).joinToString(", ") { it.name }
             val extraCount = items.size - 3
             val displayNames = if (extraCount > 0) {
-                "$itemNames +$extraCount more"
+                context.getString(R.string.low_stock_more_items, itemNames, extraCount)
             } else {
                 itemNames
             }

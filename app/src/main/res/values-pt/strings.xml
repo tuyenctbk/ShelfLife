@@ -210,4 +210,5 @@ Contato: support@shelflife.app</string>
     <string name="settings_support_dev_title">Apoiar o ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline e sem anúncios. Apoie para manter ferramentas de despensa gratuitas para todos.</string>
     <string name="settings_supporter_active_desc">Você é um Apoiador Ativo de honra! Obrigado por fortalecer o projeto.</string>
+    <string name="low_stock_more_items">%1$s +%2$d mais</string>
 </resources>

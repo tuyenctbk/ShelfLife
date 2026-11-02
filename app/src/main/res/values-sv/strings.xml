@@ -210,4 +210,5 @@ Kontakt: support@shelflife.app</string>
     <string name="settings_support_dev_title">Stöd ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline &amp; Reklamfritt. Stöd oss så att skafferiverktygen förblir gratis för alla.</string>
     <string name="settings_supporter_active_desc">Du är en hedrad Aktiv Supporter! Tack för att du backar oberoende mjukvara.</string>
+    <string name="low_stock_more_items">%1$s +%2$d till</string>
 </resources>

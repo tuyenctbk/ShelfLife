@@ -210,4 +210,5 @@ Liên hệ: support@shelflife.app</string>
     <string name="settings_support_dev_title">Ủng hộ ShelfLife</string>
     <string name="settings_support_dev_desc">100% Ngoại tuyến &amp; Không quảng cáo. Ủng hộ nhà phát triển để công cụ luôn miễn phí cho mọi người.</string>
     <string name="settings_supporter_active_desc">Bạn là Người ủng hộ tích cực đáng quý! Cảm ơn bạn đã tin tưởng và đồng hành.</string>
+    <string name="low_stock_more_items">%1$s và %2$d món khác</string>
 </resources>

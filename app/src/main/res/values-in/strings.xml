@@ -210,4 +210,5 @@ Kontak: support@shelflife.app</string>
     <string name="settings_support_dev_title">Dukung ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline &amp; Bebas Iklan. Dukung kami agar alat kelola dapur tetap gratis untuk semua.</string>
     <string name="settings_supporter_active_desc">Anda adalah Pendukung Aktif terhormat! Terima kasih telah mendukung software independen.</string>
+    <string name="low_stock_more_items">%1$s +%2$d lagi</string>
 </resources>

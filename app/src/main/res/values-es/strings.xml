@@ -204,4 +204,5 @@
     <string name="settings_support_dev_title">Apoyar ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline y sin anuncios. Apoya el desarrollo para mantener las herramientas gratuitas para todos.</string>
     <string name="settings_supporter_active_desc">¡Eres un Colaborador Activo de honor! Gracias por respaldar este proyecto.</string>
+    <string name="low_stock_more_items">%1$s y %2$d más</string>
 </resources>

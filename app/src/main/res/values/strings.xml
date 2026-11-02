@@ -202,6 +202,7 @@
     <string name="low_stock_threshold_label">Low Stock Threshold</string>
     <string name="btn_trigger_stock_check">Check Low Stock Now</string>
     <string name="msg_low_stock_check_result">Low stock check finished: %1$d item(s) below threshold.</string>
+    <string name="low_stock_more_items">%1$s +%2$d more</string>
 
     <!-- Donation & Support Strategy -->
     <string name="donation_dialog_title">Support ShelfLife</string>

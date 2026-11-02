@@ -210,4 +210,5 @@ OpenFoodFacts ve TheMealDB aramalarında hiçbir kişisel kimlik bilgisi paylaş
     <string name="settings_support_dev_title">ShelfLife\'ı Destekle</string>
     <string name="settings_support_dev_desc">%100 Çevrimdışı ve Reklamsız. Bu araçların herkes için ücretsiz kalması adına destek olun.</string>
     <string name="settings_supporter_active_desc">Onurlu bir Aktif Destekçisiniz! Bağımsız yazılımı desteklediğiniz için teşekkür ederiz.</string>
+    <string name="low_stock_more_items">%1$s ve %2$d tane daha</string>
 </resources>

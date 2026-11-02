@@ -210,4 +210,5 @@ Contact: support@shelflife.app</string>
     <string name="settings_support_dev_title">Steun ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline &amp; advertentievrij. Steun ons om voorraadbeheer gratis voor iedereen te houden.</string>
     <string name="settings_supporter_active_desc">Je bent een gewaardeerde Actieve Supporter! Dankjewel voor je steun.</string>
+    <string name="low_stock_more_items">%1$s +%2$d meer</string>
 </resources>

@@ -210,4 +210,5 @@ Kontakt: support@shelflife.app</string>
     <string name="settings_support_dev_title">Wesprzyj ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline &amp; Bez reklam. Wesprzyj nas, by narzędzia spiżarni pozostały bezpłatne dla wszystkich.</string>
     <string name="settings_supporter_active_desc">Jesteś honorowym Aktywnym Wspierającym! Dziękujemy za wspieranie niezależnego oprogramowania.</string>
+    <string name="low_stock_more_items">%1$s +%2$d więcej</string>
 </resources>

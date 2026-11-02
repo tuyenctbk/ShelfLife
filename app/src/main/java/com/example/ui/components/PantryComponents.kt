@@ -277,7 +277,7 @@ fun ExpiryRadarBanner(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Radar,
-                            contentDescription = "Radar",
+                            contentDescription = stringResource(R.string.cd_radar_icon),
                             tint = if (isDark) Color(0xFFFBBF24) else Color(0xFFD97706),
                             modifier = Modifier.size(22.dp)
                         )

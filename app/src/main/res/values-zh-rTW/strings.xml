@@ -210,4 +210,5 @@
     <string name="settings_support_dev_title">贊助 ShelfLife</string>
     <string name="settings_support_dev_desc">100% 離線與完全無廣告。支持獨立開發，讓便利的工具對大眾保持免費。</string>
     <string name="settings_supporter_active_desc">您是尊貴的活躍支持者！由衷感謝您對獨立軟體的肯定與支持。</string>
+    <string name="low_stock_more_items">%1$s 等另 %2$d 件</string>
 </resources>

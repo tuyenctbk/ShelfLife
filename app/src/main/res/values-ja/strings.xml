@@ -210,4 +210,5 @@ OpenFoodFactsやTheMealDBへの問い合わせに個人情報は一切含まれ�
     <string name="settings_support_dev_title">ShelfLife を応援</string>
     <string name="settings_support_dev_desc">100% オフライン＆広告なし。誰もが無料で使い続けられるようご支援をお願いします。</string>
     <string name="settings_supporter_active_desc">あなたは名誉あるアクティブサポーターです！ご支援いただき心より感謝申し上げます。</string>
+    <string name="low_stock_more_items">%1$s 他%2$d件</string>
 </resources>

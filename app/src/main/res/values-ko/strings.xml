@@ -210,4 +210,5 @@ OpenFoodFacts 및 TheMealDB 조회에는 개인 식별 정보가 전혀 포함�
     <string name="settings_support_dev_title">ShelfLife 후원</string>
     <string name="settings_support_dev_desc">100% 오프라인 및 광고 없음. 누구나 무료로 사용할 수 있도록 개발을 지원해주세요.</string>
     <string name="settings_supporter_active_desc">귀하는 명예로운 활성 후원자이십니다! 독립 소프트웨어를 지지해 주셔서 감사합니다.</string>
+    <string name="low_stock_more_items">%1$s 외 %2$d개</string>
 </resources>

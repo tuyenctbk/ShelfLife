@@ -210,4 +210,5 @@ OpenFoodFacts और TheMealDB से जानकारी प्राप्�
     <string name="settings_support_dev_title">ShelfLife का समर्थन करें</string>
     <string name="settings_support_dev_desc">100% ऑफ़लाइन और विज्ञापन-मुक्त। सभी के लिए इस टूल को मुफ़्त बनाए रखने में मदद करें।</string>
     <string name="settings_supporter_active_desc">आप हमारे सम्मानित सक्रिय समर्थक हैं! स्वतंत्र सॉफ़्टवेयर का साथ देने के लिए धन्यवाद।</string>
+    <string name="low_stock_more_items">%1$s +%2$d और</string>
 </resources>

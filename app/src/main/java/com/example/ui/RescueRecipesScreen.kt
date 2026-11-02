@@ -144,7 +144,7 @@ fun RescueRecipesScreen(
                     if (isLoading) {
                         CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
                     } else {
-                        Icon(imageVector = Icons.Default.Refresh, contentDescription = "Refresh recipes")
+                        Icon(imageVector = Icons.Default.Refresh, contentDescription = stringResource(R.string.cd_refresh_recipes))
                     }
                 }
             }
@@ -188,7 +188,7 @@ fun RescueRecipesScreen(
                                     border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFFDE68A))
                                 ) {
                                     Text(
-                                        text = "${item.name} (${item.daysUntilExpiry()}d left)",
+                                        text = "${item.name} (${stringResource(R.string.days_left, item.daysUntilExpiry())})",
                                         fontSize = 11.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = Color(0xFF78350F),
