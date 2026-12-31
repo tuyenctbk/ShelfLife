@@ -253,4 +253,16 @@
     <string name="settings_support_dev_title">Support ShelfLife</string>
     <string name="settings_support_dev_desc">100% Offline &amp; Ad-Free. Support independent development to keep pantry tools free for everyone.</string>
     <string name="settings_supporter_active_desc">You are an honored Active Supporter! Thank you for backing independent software.</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Update Available</string>
+    <string name="in_app_update_available_desc">A newer version is ready on Google Play.</string>
+    <string name="in_app_update_btn_update">Update Now</string>
+    <string name="in_app_update_downloading">Downloading update…</string>
+    <string name="in_app_update_downloading_progress">Downloading update (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Update Ready to Install</string>
+    <string name="in_app_update_ready_desc">Restart the app to complete the update.</string>
+    <string name="in_app_update_btn_restart">Restart</string>
+    <string name="in_app_update_btn_dismiss">Dismiss</string>
+    <string name="in_app_update_installing">Installing update…</string>
 </resources>

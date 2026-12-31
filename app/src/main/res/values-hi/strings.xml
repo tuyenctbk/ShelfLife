@@ -211,4 +211,16 @@ OpenFoodFacts और TheMealDB से जानकारी प्राप्�
     <string name="settings_support_dev_desc">100% ऑफ़लाइन और विज्ञापन-मुक्त। सभी के लिए इस टूल को मुफ़्त बनाए रखने में मदद करें।</string>
     <string name="settings_supporter_active_desc">आप हमारे सम्मानित सक्रिय समर्थक हैं! स्वतंत्र सॉफ़्टवेयर का साथ देने के लिए धन्यवाद।</string>
     <string name="low_stock_more_items">%1$s +%2$d और</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">अपडेट उपलब्ध है</string>
+    <string name="in_app_update_available_desc">Google Play पर एक नया संस्करण तैयार है।</string>
+    <string name="in_app_update_btn_update">अभी अपडेट करें</string>
+    <string name="in_app_update_downloading">अपडेट डाउनलोड हो रहा है…</string>
+    <string name="in_app_update_downloading_progress">अपडेट डाउनलोड हो रहा है (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">अपडेट इंस्टॉल के लिए तैयार है</string>
+    <string name="in_app_update_ready_desc">अपडेट पूरा करने के लिए ऐप को पुनः प्रारंभ करें।</string>
+    <string name="in_app_update_btn_restart">रीस्टार्ट करें</string>
+    <string name="in_app_update_btn_dismiss">खारिज करें</string>
+    <string name="in_app_update_installing">अपडेट इंस्टॉल हो रहा है…</string>
 </resources>

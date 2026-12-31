@@ -211,4 +211,16 @@ OpenFoodFacts 및 TheMealDB 조회에는 개인 식별 정보가 전혀 포함�
     <string name="settings_support_dev_desc">100% 오프라인 및 광고 없음. 누구나 무료로 사용할 수 있도록 개발을 지원해주세요.</string>
     <string name="settings_supporter_active_desc">귀하는 명예로운 활성 후원자이십니다! 독립 소프트웨어를 지지해 주셔서 감사합니다.</string>
     <string name="low_stock_more_items">%1$s 외 %2$d개</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">업데이트 가능</string>
+    <string name="in_app_update_available_desc">Google Play에 새 버전이 준비되었습니다.</string>
+    <string name="in_app_update_btn_update">지금 업데이트</string>
+    <string name="in_app_update_downloading">업데이트 다운로드 중…</string>
+    <string name="in_app_update_downloading_progress">업데이트 다운로드 중 (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">업데이트 설치 준비 완료</string>
+    <string name="in_app_update_ready_desc">업데이트를 완료하려면 앱을 다시 시작하세요.</string>
+    <string name="in_app_update_btn_restart">다시 시작</string>
+    <string name="in_app_update_btn_dismiss">닫기</string>
+    <string name="in_app_update_installing">업데이트 설치 중…</string>
 </resources>

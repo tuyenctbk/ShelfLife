@@ -211,4 +211,16 @@ OpenFoodFacts ve TheMealDB aramalarında hiçbir kişisel kimlik bilgisi paylaş
     <string name="settings_support_dev_desc">%100 Çevrimdışı ve Reklamsız. Bu araçların herkes için ücretsiz kalması adına destek olun.</string>
     <string name="settings_supporter_active_desc">Onurlu bir Aktif Destekçisiniz! Bağımsız yazılımı desteklediğiniz için teşekkür ederiz.</string>
     <string name="low_stock_more_items">%1$s ve %2$d tane daha</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Güncelleme Mevcut</string>
+    <string name="in_app_update_available_desc">Daha yeni bir sürüm Google Play\'de hazır.</string>
+    <string name="in_app_update_btn_update">Şimdi Güncelle</string>
+    <string name="in_app_update_downloading">Güncelleme indiriliyor…</string>
+    <string name="in_app_update_downloading_progress">Güncelleme indiriliyor (%%%1$d)…</string>
+    <string name="in_app_update_ready_title">Güncelleme Yüklemeye Hazır</string>
+    <string name="in_app_update_ready_desc">Güncellemeyi tamamlamak için uygulamayı yeniden başlatın.</string>
+    <string name="in_app_update_btn_restart">Yeniden Başlat</string>
+    <string name="in_app_update_btn_dismiss">Kapat</string>
+    <string name="in_app_update_installing">Güncelleme yükleniyor…</string>
 </resources>

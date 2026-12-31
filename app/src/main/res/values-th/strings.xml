@@ -211,4 +211,16 @@
     <string name="settings_support_dev_desc">ออฟไลน์ 100% ไร้โฆษณา ช่วยสนับสนุนเพื่อให้ทุกคนใช้งานเครื่องมือนี้ได้ฟรี</string>
     <string name="settings_supporter_active_desc">คุณคือผู้สนับสนุนคนสำคัญ! ขอขอบคุณที่ช่วยสนับสนุนซอฟต์แวร์อิสระ</string>
     <string name="low_stock_more_items">%1$s และอีก %2$d รายการ</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">มีอัปเดตใหม่</string>
+    <string name="in_app_update_available_desc">เวอร์ชันใหม่พร้อมให้ดาวน์โหลดบน Google Play แล้ว</string>
+    <string name="in_app_update_btn_update">อัปเดตเลย</string>
+    <string name="in_app_update_downloading">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="in_app_update_downloading_progress">กำลังดาวน์โหลดอัปเดต (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">อัปเดตพร้อมติดตั้งแล้ว</string>
+    <string name="in_app_update_ready_desc">รีสตาร์ทแอปเพื่อติดตั้งการอัปเดตให้เสร็จสมบูรณ์</string>
+    <string name="in_app_update_btn_restart">รีสตาร์ท</string>
+    <string name="in_app_update_btn_dismiss">ปิด</string>
+    <string name="in_app_update_installing">กำลังติดตั้งอัปเดต…</string>
 </resources>

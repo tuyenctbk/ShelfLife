@@ -211,4 +211,16 @@ Kontakt: support@shelflife.app</string>
     <string name="settings_support_dev_desc">100% Offline &amp; Reklamfritt. Stöd oss så att skafferiverktygen förblir gratis för alla.</string>
     <string name="settings_supporter_active_desc">Du är en hedrad Aktiv Supporter! Tack för att du backar oberoende mjukvara.</string>
     <string name="low_stock_more_items">%1$s +%2$d till</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Uppdatering tillgänglig</string>
+    <string name="in_app_update_available_desc">En nyare version finns tillgänglig på Google Play.</string>
+    <string name="in_app_update_btn_update">Uppdatera nu</string>
+    <string name="in_app_update_downloading">Laddar ner uppdatering…</string>
+    <string name="in_app_update_downloading_progress">Laddar ner uppdatering (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Uppdatering redo att installeras</string>
+    <string name="in_app_update_ready_desc">Starta om appen för att slutföra uppdateringen.</string>
+    <string name="in_app_update_btn_restart">Starta om</string>
+    <string name="in_app_update_btn_dismiss">Avfärda</string>
+    <string name="in_app_update_installing">Installerar uppdatering…</string>
 </resources>

@@ -211,4 +211,16 @@ OpenFoodFactsやTheMealDBへの問い合わせに個人情報は一切含まれ�
     <string name="settings_support_dev_desc">100% オフライン＆広告なし。誰もが無料で使い続けられるようご支援をお願いします。</string>
     <string name="settings_supporter_active_desc">あなたは名誉あるアクティブサポーターです！ご支援いただき心より感謝申し上げます。</string>
     <string name="low_stock_more_items">%1$s 他%2$d件</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">アップデートがあります</string>
+    <string name="in_app_update_available_desc">新しいバージョンが Google Play で利用可能です。</string>
+    <string name="in_app_update_btn_update">今すぐ更新</string>
+    <string name="in_app_update_downloading">アップデートをダウンロード中…</string>
+    <string name="in_app_update_downloading_progress">アップデートをダウンロード中 (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">アップデートのインストール準備完了</string>
+    <string name="in_app_update_ready_desc">アプリを再起動して更新を完了してください。</string>
+    <string name="in_app_update_btn_restart">再起動</string>
+    <string name="in_app_update_btn_dismiss">閉じる</string>
+    <string name="in_app_update_installing">アップデートをインストール中…</string>
 </resources>

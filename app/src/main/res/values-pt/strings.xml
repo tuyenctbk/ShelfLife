@@ -211,4 +211,16 @@ Contato: support@shelflife.app</string>
     <string name="settings_support_dev_desc">100% Offline e sem anúncios. Apoie para manter ferramentas de despensa gratuitas para todos.</string>
     <string name="settings_supporter_active_desc">Você é um Apoiador Ativo de honra! Obrigado por fortalecer o projeto.</string>
     <string name="low_stock_more_items">%1$s +%2$d mais</string>
+
+    <!-- Google Play In-App Updates -->
+    <string name="in_app_update_available_title">Atualização disponível</string>
+    <string name="in_app_update_available_desc">Uma nova versão está pronta no Google Play.</string>
+    <string name="in_app_update_btn_update">Atualizar agora</string>
+    <string name="in_app_update_downloading">Baixando atualização…</string>
+    <string name="in_app_update_downloading_progress">Baixando atualização (%1$d%%)…</string>
+    <string name="in_app_update_ready_title">Atualização pronta para instalar</string>
+    <string name="in_app_update_ready_desc">Reinicie o aplicativo para concluir a atualização.</string>
+    <string name="in_app_update_btn_restart">Reiniciar</string>
+    <string name="in_app_update_btn_dismiss">Fechar</string>
+    <string name="in_app_update_installing">Instalando atualização…</string>
 </resources>
